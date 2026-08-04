@@ -23,7 +23,14 @@ function RecipeList({ onNavigate }) {
     });
   }, [recipes, searchQuery, selectedCategory, selectedOccasion]);
 
-  const handleToggleFavorite = async (id, currentValue) => {
+  const handleToggleFavorite = async (id, currentValue, event) => {
+    // Feedback visual imediato
+    const button = event.currentTarget;
+    if (button) {
+      button.classList.add('favoriting');
+      setTimeout(() => button.classList.remove('favoriting'), 300);
+    }
+
     await toggleFavorite(id, currentValue);
   };
 
@@ -145,16 +152,17 @@ function RecipeList({ onNavigate }) {
                       <div className="recipe-card-footer">
                         <span className="recipe-card-time">{recipe.tempo_minutos} min</span>
                         <button
-                          className="favorite-button"
+                          className="favorite-button-card"
                           onClick={(e) => {
                             e.stopPropagation();
-                            handleToggleFavorite(recipe.id, recipe.favorita);
+                            handleToggleFavorite(recipe.id, recipe.favorita, e);
                           }}
                         >
                           <Heart
                             size={20}
-                            fill={recipe.favorita ? '#C4573B' : 'none'}
-                            stroke={recipe.favorita ? '#C4573B' : '#A08E7D'}
+                            fill={recipe.favorita ? '#DC2626' : 'none'}
+                            stroke={recipe.favorita ? '#DC2626' : '#A08E7D'}
+                            className="heart-icon"
                           />
                         </button>
                       </div>

@@ -54,6 +54,13 @@ function RecipeDetail({ recipe, onNavigate }) {
   };
 
   const handleToggleFavorite = async () => {
+    // Feedback visual imediato
+    const button = document.querySelector('.favorite-button');
+    if (button) {
+      button.classList.add('favoriting');
+      setTimeout(() => button.classList.remove('favoriting'), 300);
+    }
+
     await toggleFavorite(recipe.id, recipe.favorita);
   };
 
@@ -71,11 +78,12 @@ function RecipeDetail({ recipe, onNavigate }) {
           <ChevronLeft size={24} />
         </button>
         <div style={{ display: 'flex', gap: '8px' }}>
-          <button className="icon-button" onClick={handleToggleFavorite}>
+          <button className="icon-button favorite-button" onClick={handleToggleFavorite}>
             <Heart
               size={24}
-              fill={recipe.favorita ? '#C4573B' : 'none'}
-              stroke={recipe.favorita ? '#C4573B' : '#3A2A22'}
+              fill={recipe.favorita ? '#DC2626' : 'none'}
+              stroke={recipe.favorita ? '#DC2626' : '#3A2A22'}
+              className="heart-icon"
             />
           </button>
           <div style={{ position: 'relative' }}>

@@ -35,6 +35,67 @@
   transform: scale(1.05);
 }
 
+.icon-button:active {
+  transform: scale(0.95);
+}
+
+/* Animação do botão de favoritar */
+.favorite-button {
+  position: relative;
+  overflow: visible;
+}
+
+.favorite-button .heart-icon {
+  transition: all 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+}
+
+.favorite-button.favoriting .heart-icon {
+  animation: heartBeat 0.3s ease;
+}
+
+@keyframes heartBeat {
+  0% {
+    transform: scale(1);
+  }
+  25% {
+    transform: scale(1.3);
+  }
+  50% {
+    transform: scale(1.1);
+  }
+  75% {
+    transform: scale(1.25);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* Efeito de pulse quando favoritar */
+.favorite-button.favoriting::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: rgba(220, 38, 38, 0.3);
+  transform: translate(-50%, -50%) scale(0);
+  animation: pulse 0.6s ease-out;
+}
+
+@keyframes pulse {
+  0% {
+    transform: translate(-50%, -50%) scale(0);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(2.5);
+    opacity: 0;
+  }
+}
+
 .recipe-detail-content {
   flex: 1;
 }

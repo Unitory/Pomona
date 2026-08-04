@@ -17,6 +17,8 @@ function Dashboard({ onNavigate }) {
   const { recipes, loading } = useRecipes();
   const { categories } = useCategories();
   const [currentSlide, setCurrentSlide] = useState(0);
+  const [touchStartX, setTouchStartX] = useState(null);
+  const [touchDeltaX, setTouchDeltaX] = useState(0);
   const [userName, setUserName] = useState('');
   const [avatarUrl, setAvatarUrl] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('Todas');
@@ -54,6 +56,37 @@ function Dashboard({ onNavigate }) {
       .sort((a, b) => (b.contador_acessos || 0) - (a.contador_acessos || 0))
       .slice(0, 4);
   }, [filteredRecipes]);
+
+  // Evita ficar num slide fora do range quando a lista de sugestões muda
+  // (ex: ao trocar de categoria).
+  useEffect(() => {
+    if (currentSlide > suggestions.length - 1) {
+      setCurrentSlide(0);
+    }
+  }, [suggestions.length, currentSlide]);
+
+  const SWIPE_THRESHOLD = 40;
+
+  const handleCarouselTouchStart = (e) => {
+    setTouchStartX(e.touches[0].clientX);
+    setTouchDeltaX(0);
+  };
+
+  const handleCarouselTouchMove = (e) => {
+    if (touchStartX === null) return;
+    setTouchDeltaX(e.touches[0].clientX - touchStartX);
+  };
+
+  const handleCarouselTouchEnd = () => {
+    if (touchStartX === null) return;
+    if (touchDeltaX < -SWIPE_THRESHOLD && currentSlide < suggestions.length - 1) {
+      setCurrentSlide((s) => s + 1);
+    } else if (touchDeltaX > SWIPE_THRESHOLD && currentSlide > 0) {
+      setCurrentSlide((s) => s - 1);
+    }
+    setTouchStartX(null);
+    setTouchDeltaX(0);
+  };
 
   return (
     <div className="dashboard-screen">
@@ -145,7 +178,16 @@ function Dashboard({ onNavigate }) {
               <section className="dashboard-section">
                 <h3 className="section-title">Sugestões pra hoje</h3>
                 <div className="carousel">
-                  <div className="carousel-track" style={{ transform: `translateX(-${currentSlide * 100}%)` }}>
+                  <div
+                    className="carousel-track"
+                    style={{
+                      transform: `translateX(calc(-${currentSlide * 100}% + ${touchDeltaX}px))`,
+                      transition: touchStartX !== null ? 'none' : 'transform 0.3s ease',
+                    }}
+                    onTouchStart={handleCarouselTouchStart}
+                    onTouchMove={handleCarouselTouchMove}
+                    onTouchEnd={handleCarouselTouchEnd}
+                  >
                     {suggestions.map((recipe) => (
                       <div
                         key={recipe.id}
