@@ -1,6 +1,5 @@
-import { Heart } from 'lucide-react';
+import { Heart, ChevronLeft } from 'lucide-react';
 import { useRecipes } from '../hooks/useRecipes';
-import BottomNav from '../components/BottomNav';
 import '../styles/Favorites.css';
 
 function Favorites({ onNavigate }) {
@@ -24,10 +23,16 @@ function Favorites({ onNavigate }) {
   return (
     <div className="favorites-screen">
       <div className="favorites-header">
-        <h1 className="favorites-title">
-          <Heart size={28} fill="#DC2626" stroke="#DC2626" />
-          Minhas Favoritas
-        </h1>
+        <div className="favorites-header-top">
+          <button className="back-button" onClick={() => onNavigate('profile')}>
+            <ChevronLeft size={24} />
+          </button>
+          <h1 className="favorites-title">
+            <Heart size={28} fill="#DC2626" stroke="#DC2626" />
+            Minhas Favoritas
+          </h1>
+          <div style={{ width: 40 }} />
+        </div>
         <p className="favorites-subtitle">
           {favoriteRecipes.length} {favoriteRecipes.length === 1 ? 'receita' : 'receitas'}
         </p>
@@ -92,8 +97,6 @@ function Favorites({ onNavigate }) {
           </div>
         )}
       </div>
-
-      <BottomNav currentTab="favorites" onNavigate={onNavigate} />
     </div>
   );
 }

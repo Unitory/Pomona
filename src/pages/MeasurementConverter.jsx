@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Plus, X, Edit2, Check } from 'lucide-react';
+import { Plus, X, Edit2, Check, ChevronLeft } from 'lucide-react';
 import { useEquivalencias } from '../hooks/useEquivalencias';
 import { useEquivalenciasCatalogo } from '../hooks/useEquivalenciasCatalogo';
 import '../styles/MeasurementConverter.css';
@@ -125,9 +125,15 @@ function MeasurementConverter({ onNavigate }) {
 
   return (
     <div className="converter-screen">
-      <div className="converter-content">
-        <h2 className="converter-title">Conversor de Medidas</h2>
+      <div className="converter-header">
+        <button className="back-button" onClick={() => onNavigate('profile')}>
+          <ChevronLeft size={24} />
+        </button>
+        <h1 className="converter-header-title">Conversor de Medidas</h1>
+        <div style={{ width: 40 }} />
+      </div>
 
+      <div className="converter-content">
         {loading ? (
           <p style={{ textAlign: 'center', color: 'var(--pomona-texto-muted-light)' }}>Carregando...</p>
         ) : (
