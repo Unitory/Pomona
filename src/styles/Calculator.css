@@ -176,43 +176,6 @@
   font-weight: 700;
 }
 
-/* Teclado Numérico */
-.calculator-numpad {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 12px;
-  background: white;
-  border-radius: 16px;
-  padding: 16px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
-}
-
-.numpad-btn {
-  background: var(--pomona-creme-2);
-  border: none;
-  border-radius: 12px;
-  font-size: 24px;
-  font-weight: 600;
-  color: var(--pomona-tinta);
-  cursor: pointer;
-  transition: all 0.2s;
-  min-height: 52px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  user-select: none;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.numpad-btn:hover {
-  background: var(--pomona-borda);
-  transform: scale(1.05);
-}
-
-.numpad-btn:active {
-  transform: scale(0.95);
-}
-
 /* Botões de Ação */
 .converter-actions {
   display: grid;
@@ -277,11 +240,6 @@
   .result-value strong {
     font-size: 24px;
   }
-
-  .numpad-btn {
-    min-height: 48px;
-    font-size: 22px;
-  }
 }
 
 @media (max-height: 700px) {
@@ -306,9 +264,5 @@
   .step-select-inline {
     padding: 12px 14px;
     font-size: 14px;
-  }
-
-  .numpad-btn {
-    min-height: 44px;
   }
 }

@@ -24,22 +24,6 @@ function Calculator({ onNavigate }) {
   const [toUnit, setToUnit] = useState('');
   const [result, setResult] = useState(null);
 
-  const handleNumberClick = (num) => {
-    setAmount(prev => prev + num);
-    setResult(null);
-  };
-
-  const handleDotClick = () => {
-    if (!amount.includes('.')) {
-      setAmount(prev => (prev || '0') + '.');
-    }
-  };
-
-  const handleBackspace = () => {
-    setAmount(prev => prev.slice(0, -1));
-    setResult(null);
-  };
-
   const handleClear = () => {
     setAmount('');
     setSelectedIngredient('');
@@ -203,22 +187,6 @@ function Calculator({ onNavigate }) {
             </div>
           </div>
         )}
-
-        {/* Teclado Numérico */}
-        <div className="calculator-numpad">
-          {[1, 2, 3, 4, 5, 6, 7, 8, 9].map(num => (
-            <button
-              key={num}
-              className="numpad-btn"
-              onClick={() => handleNumberClick(num.toString())}
-            >
-              {num}
-            </button>
-          ))}
-          <button className="numpad-btn" onClick={handleDotClick}>,</button>
-          <button className="numpad-btn" onClick={() => handleNumberClick('0')}>0</button>
-          <button className="numpad-btn" onClick={handleBackspace}>←</button>
-        </div>
 
         {/* Botões de ação */}
         <div className="converter-actions">
