@@ -1,4 +1,4 @@
-const CACHE_NAME = 'receitas-v1';
+const CACHE_NAME = 'receitas-v2';
 const urlsToCache = [
   '/',
   '/index.html',
