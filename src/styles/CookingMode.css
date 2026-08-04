@@ -1,0 +1,161 @@
+.cooking-mode-screen {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: var(--pomona-creme);
+}
+
+.cooking-mode-header {
+  padding: 60px 24px 20px;
+  background: white;
+  border-bottom: 1px solid var(--pomona-borda);
+}
+
+.close-button {
+  background: none;
+  border: none;
+  color: var(--pomona-tinta);
+  cursor: pointer;
+  padding: 0;
+  margin-bottom: 16px;
+  display: flex;
+}
+
+.cooking-mode-title {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--pomona-tinta);
+}
+
+.progress-bar {
+  height: 4px;
+  background: var(--pomona-borda);
+}
+
+.progress-fill {
+  height: 100%;
+  background: var(--pomona-terracota);
+  transition: width 0.3s ease;
+}
+
+.cooking-mode-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 40px 24px;
+}
+
+.step-counter {
+  text-align: center;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--pomona-terracota);
+  margin-bottom: 24px;
+}
+
+.step-display {
+  margin-bottom: 40px;
+}
+
+.step-text-large {
+  font-size: 24px;
+  line-height: 1.5;
+  color: var(--pomona-tinta);
+  text-align: center;
+  font-weight: 500;
+}
+
+.timer-section {
+  background: white;
+  padding: 32px;
+  border-radius: 20px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+}
+
+.timer-display {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-bottom: 24px;
+  color: var(--pomona-terracota);
+}
+
+.timer-time {
+  font-size: 48px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.timer-controls {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+}
+
+.timer-button {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  border: none;
+  background: var(--pomona-terracota);
+  color: white;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.2s;
+}
+
+.timer-button:hover {
+  transform: scale(1.05);
+}
+
+.timer-button:active {
+  transform: scale(0.95);
+}
+
+.cooking-mode-navigation {
+  display: flex;
+  gap: 12px;
+  padding: 20px 24px 32px;
+  background: white;
+  border-top: 1px solid var(--pomona-borda);
+}
+
+.nav-button {
+  flex: 1;
+  padding: 16px;
+  border-radius: 16px;
+  border: 1px solid var(--pomona-borda);
+  background: white;
+  color: var(--pomona-tinta);
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: all 0.2s;
+}
+
+.nav-button:hover:not(:disabled) {
+  background: var(--pomona-creme-2);
+}
+
+.nav-button.primary {
+  background: var(--pomona-terracota);
+  color: white;
+  border-color: var(--pomona-terracota);
+}
+
+.nav-button.primary:hover:not(:disabled) {
+  background: var(--pomona-bordo);
+}
+
+.nav-button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}

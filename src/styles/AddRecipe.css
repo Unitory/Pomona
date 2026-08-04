@@ -1,0 +1,67 @@
+.add-recipe-screen {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: var(--pomona-creme);
+}
+
+.add-recipe-content {
+  flex: 1;
+  padding: 60px 24px 90px;
+}
+
+.add-recipe-title {
+  font-size: 28px;
+  font-weight: 600;
+  color: var(--pomona-tinta);
+  margin-bottom: 8px;
+}
+
+.add-recipe-subtitle {
+  font-size: 16px;
+  color: var(--pomona-texto-muted);
+  margin-bottom: 40px;
+}
+
+.add-options {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.add-option-card {
+  background: white;
+  border-radius: 20px;
+  padding: 32px;
+  text-align: center;
+  cursor: pointer;
+  border: 2px solid transparent;
+  transition: all 0.2s;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+}
+
+.add-option-card:hover {
+  border-color: var(--pomona-terracota);
+  transform: translateY(-4px);
+  box-shadow: 0 8px 16px rgba(196, 87, 59, 0.15);
+}
+
+.add-option-icon {
+  color: var(--pomona-terracota);
+  margin-bottom: 16px;
+  display: flex;
+  justify-content: center;
+}
+
+.add-option-title {
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--pomona-tinta);
+  margin-bottom: 8px;
+}
+
+.add-option-description {
+  font-size: 14px;
+  color: var(--pomona-texto-muted);
+  line-height: 1.5;
+}

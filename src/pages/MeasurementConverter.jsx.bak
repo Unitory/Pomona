@@ -1,0 +1,178 @@
+import { useState } from 'react';
+import { Plus, X } from 'lucide-react';
+import '../styles/MeasurementConverter.css';
+import BottomNav from '../components/BottomNav';
+
+const initialConversions = [
+  { ingredient: 'Farinha de trigo', cup: '120g', tbsp: '7.5g', tsp: '2.5g' },
+  { ingredient: 'Açúcar', cup: '200g', tbsp: '12.5g', tsp: '4g' },
+  { ingredient: 'Manteiga', cup: '227g', tbsp: '14g', tsp: '5g' },
+  { ingredient: 'Leite', cup: '240ml', tbsp: '15ml', tsp: '5ml' },
+  { ingredient: 'Óleo', cup: '240ml', tbsp: '15ml', tsp: '5ml' },
+];
+
+function MeasurementConverter({ onNavigate }) {
+  const [conversions, setConversions] = useState(initialConversions);
+  const [selectedIngredient, setSelectedIngredient] = useState('Farinha de trigo');
+  const [inputValue, setInputValue] = useState('1');
+  const [inputUnit, setInputUnit] = useState('cup');
+  const [isAddingNew, setIsAddingNew] = useState(false);
+  const [newIngredient, setNewIngredient] = useState({ ingredient: '', cup: '', tbsp: '', tsp: '' });
+
+  const selectedConversion = conversions.find(c => c.ingredient === selectedIngredient);
+
+  const convert = () => {
+    if (!selectedConversion) return {};
+    const value = parseFloat(inputValue) || 0;
+
+    if (inputUnit === 'cup') {
+      return {
+        grams: (parseFloat(selectedConversion.cup) * value).toFixed(1) + 'g',
+        tbsp: (value * 16).toFixed(1) + ' colheres de sopa',
+        tsp: (value * 48).toFixed(1) + ' colheres de chá',
+      };
+    } else if (inputUnit === 'tbsp') {
+      return {
+        grams: (parseFloat(selectedConversion.tbsp) * value).toFixed(1) + 'g',
+        cups: (value / 16).toFixed(2) + ' xícaras',
+        tsp: (value * 3).toFixed(1) + ' colheres de chá',
+      };
+    } else {
+      return {
+        grams: (parseFloat(selectedConversion.tsp) * value).toFixed(1) + 'g',
+        cups: (value / 48).toFixed(3) + ' xícaras',
+        tbsp: (value / 3).toFixed(2) + ' colheres de sopa',
+      };
+    }
+  };
+
+  const result = convert();
+
+  const handleAddConversion = () => {
+    if (newIngredient.ingredient && newIngredient.cup) {
+      setConversions([...conversions, newIngredient]);
+      setSelectedIngredient(newIngredient.ingredient);
+      setNewIngredient({ ingredient: '', cup: '', tbsp: '', tsp: '' });
+      setIsAddingNew(false);
+    }
+  };
+
+  return (
+    <div className="converter-screen">
+      <div className="converter-content">
+        <h2 className="converter-title">Conversor de Medidas</h2>
+
+        <div className="converter-card">
+          <div className="form-group">
+            <label className="form-label">Ingrediente</label>
+            <select
+              className="form-select"
+              value={selectedIngredient}
+              onChange={(e) => setSelectedIngredient(e.target.value)}
+            >
+              {conversions.map(c => (
+                <option key={c.ingredient} value={c.ingredient}>{c.ingredient}</option>
+              ))}
+            </select>
+          </div>
+
+          <div className="converter-input-group">
+            <div className="form-group" style={{ flex: 2 }}>
+              <label className="form-label">Quantidade</label>
+              <input
+                type="number"
+                step="0.25"
+                className="form-input"
+                value={inputValue}
+                onChange={(e) => setInputValue(e.target.value)}
+              />
+            </div>
+            <div className="form-group" style={{ flex: 1 }}>
+              <label className="form-label">Unidade</label>
+              <select
+                className="form-select"
+                value={inputUnit}
+                onChange={(e) => setInputUnit(e.target.value)}
+              >
+                <option value="cup">Xícara</option>
+                <option value="tbsp">C. Sopa</option>
+                <option value="tsp">C. Chá</option>
+              </select>
+            </div>
+          </div>
+
+          <div className="conversion-results">
+            <h3 className="results-title">Equivale a:</h3>
+            {Object.entries(result).map(([unit, value]) => (
+              <div key={unit} className="result-item">
+                <span className="result-label">{unit === 'grams' ? 'Gramas' : unit === 'cups' ? 'Xícaras' : unit === 'tbsp' ? 'Colheres de sopa' : 'Colheres de chá'}:</span>
+                <span className="result-value">{value}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <button
+          className="add-conversion-button"
+          onClick={() => setIsAddingNew(!isAddingNew)}
+        >
+          <Plus size={20} />
+          Adicionar Ingrediente
+        </button>
+
+        {isAddingNew && (
+          <div className="new-conversion-card">
+            <div className="new-conversion-header">
+              <h3 className="new-conversion-title">Novo Ingrediente</h3>
+              <button className="close-new-button" onClick={() => setIsAddingNew(false)}>
+                <X size={20} />
+              </button>
+            </div>
+
+            <div className="form-group">
+              <label className="form-label">Nome do Ingrediente</label>
+              <input
+                type="text"
+                className="form-input"
+                value={newIngredient.ingredient}
+                onChange={(e) => setNewIngredient({ ...newIngredient, ingredient: e.target.value })}
+                placeholder="Ex: Chocolate em pó"
+              />
+            </div>
+
+            <div className="form-group">
+              <label className="form-label">1 xícara = ? gramas</label>
+              <input
+                type="text"
+                className="form-input"
+                value={newIngredient.cup}
+                onChange={(e) => setNewIngredient({ ...newIngredient, cup: e.target.value })}
+                placeholder="Ex: 100g"
+              />
+            </div>
+
+            <button className="save-conversion-button" onClick={handleAddConversion}>
+              Salvar
+            </button>
+          </div>
+        )}
+
+        <div className="conversion-table-section">
+          <h3 className="table-title">Tabela de Equivalências</h3>
+          <div className="conversion-table">
+            {conversions.map((conv) => (
+              <div key={conv.ingredient} className="table-row">
+                <span className="table-ingredient">{conv.ingredient}</span>
+                <span className="table-value">1 xíc = {conv.cup}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <BottomNav currentTab="converter" onNavigate={onNavigate} />
+    </div>
+  );
+}
+
+export default MeasurementConverter;

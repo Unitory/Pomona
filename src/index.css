@@ -1,0 +1,46 @@
+:root {
+  /* Paleta Pomona */
+  --pomona-terracota: #C4573B;
+  --pomona-bordo: #7A2E2E;
+  --pomona-mostarda: #E8A94C;
+  --pomona-azul: #A9C4C9;
+  --pomona-creme: #FFFFFF;
+  --pomona-creme-2: #EFE3D2;
+  --pomona-tinta: #3A2A22;
+
+  /* Tons derivados (texto e bordas neutras, na mesma temperatura da paleta) */
+  --pomona-texto-muted: #8A7A6C;
+  --pomona-texto-muted-light: #A08E7D;
+  --pomona-borda: #E3D5C0;
+  --pomona-borda-forte: #DDD0BB;
+  --pomona-tint-terracota: #F3E1DA;
+  --pomona-tint-mostarda: #FBF1DC;
+  --pomona-tint-mostarda-forte: #F5DCB4;
+
+  /* Fontes */
+  --font-heading: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+  --font-body: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-body);
+  color: var(--pomona-tinta);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-heading);
+}
+
+#root {
+  width: 100%;
+  height: 100vh;
+}

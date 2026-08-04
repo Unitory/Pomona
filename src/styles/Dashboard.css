@@ -1,0 +1,342 @@
+.dashboard-screen {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: var(--pomona-creme);
+}
+
+.dashboard-content {
+  flex: 1;
+  overflow-y: auto;
+  padding: 0 0 90px 0;
+}
+
+.dashboard-header {
+  position: relative;
+  overflow: hidden;
+  padding: 60px 24px 48px;
+  background: var(--pomona-terracota);
+  border-radius: 0 0 32px 32px;
+}
+
+.dashboard-header::before {
+  content: '';
+  position: absolute;
+  right: -70px;
+  top: -70px;
+  width: 280px;
+  height: 280px;
+  background: var(--pomona-mostarda);
+  border-radius: 50% 50% 50% 0;
+  transform: rotate(45deg);
+  opacity: 0.9;
+  z-index: 0;
+}
+
+.dashboard-header::after {
+  content: '';
+  position: absolute;
+  right: -10px;
+  top: 30px;
+  width: 160px;
+  height: 220px;
+  background: var(--pomona-azul);
+  border-radius: 90px 90px 0 0;
+  opacity: 0.95;
+  z-index: 0;
+}
+
+.dashboard-header-top {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.dashboard-avatar-button {
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.7);
+  background: rgba(255, 255, 255, 0.25);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+  transition: transform 0.2s;
+}
+
+.dashboard-avatar-button:hover {
+  transform: scale(1.05);
+}
+
+.dashboard-avatar-button img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.dashboard-eyebrow {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--pomona-creme);
+  opacity: 0.85;
+  margin-bottom: 4px;
+}
+
+.dashboard-greeting {
+  font-size: 30px;
+  font-weight: 800;
+  color: var(--pomona-creme);
+  margin-bottom: 6px;
+  line-height: 1.15;
+}
+
+.dashboard-subtext {
+  font-size: 14px;
+  color: var(--pomona-creme);
+  opacity: 0.9;
+}
+
+.dashboard-search {
+  position: relative;
+  z-index: 3;
+  margin: -24px 24px 32px;
+  padding: 16px;
+  background: white;
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--pomona-texto-muted-light);
+  cursor: pointer;
+  box-shadow: 0 8px 18px rgba(122, 46, 46, 0.18);
+  transition: box-shadow 0.2s;
+}
+
+.dashboard-search:hover {
+  box-shadow: 0 10px 22px rgba(122, 46, 46, 0.24);
+}
+
+.dashboard-categories {
+  margin-bottom: 32px;
+}
+
+.dashboard-categories-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--pomona-texto-muted);
+  padding: 0 24px;
+  margin-bottom: 8px;
+}
+
+.dashboard-chip-row {
+  display: flex;
+  gap: 8px;
+  padding: 0 24px 4px;
+  overflow-x: auto;
+}
+
+.dashboard-chip-row::-webkit-scrollbar {
+  display: none;
+}
+
+.dashboard-chip {
+  flex-shrink: 0;
+  padding: 8px 16px;
+  border-radius: 20px;
+  border: 1px solid var(--pomona-borda);
+  font-size: 14px;
+  font-weight: 500;
+  background: white;
+  color: var(--pomona-texto-muted);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.2s;
+}
+
+.dashboard-chip.active {
+  background: var(--pomona-terracota);
+  color: white;
+  border-color: var(--pomona-terracota);
+}
+
+.dashboard-section {
+  margin-bottom: 32px;
+}
+
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 24px;
+  margin-bottom: 16px;
+}
+
+.section-title {
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--pomona-tinta);
+  padding: 0 24px;
+  margin-bottom: 16px;
+}
+
+.see-all-button {
+  background: none;
+  border: none;
+  color: var(--pomona-terracota);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.carousel {
+  position: relative;
+  overflow: hidden;
+  padding: 0 24px;
+}
+
+.carousel-track {
+  display: flex;
+  transition: transform 0.3s ease;
+}
+
+.carousel-card {
+  min-width: 100%;
+  background: white;
+  border-radius: 20px;
+  overflow: hidden;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  transition: transform 0.2s;
+}
+
+.carousel-card:hover {
+  transform: translateY(-4px);
+}
+
+.carousel-card.seasonal {
+  background: linear-gradient(135deg, var(--pomona-tint-mostarda) 0%, var(--pomona-tint-mostarda-forte) 100%);
+}
+
+.carousel-image {
+  width: 100%;
+  height: 200px;
+  object-fit: cover;
+}
+
+.carousel-content {
+  padding: 20px;
+}
+
+.seasonal-badge {
+  display: inline-block;
+  padding: 4px 12px;
+  background: var(--pomona-mostarda);
+  color: white;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+.carousel-title {
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--pomona-tinta);
+  margin-bottom: 4px;
+}
+
+.carousel-time {
+  font-size: 14px;
+  color: var(--pomona-texto-muted);
+}
+
+.carousel-dots {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.carousel-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--pomona-borda-forte);
+  border: none;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.carousel-dot.active {
+  background: var(--pomona-terracota);
+  width: 24px;
+  border-radius: 4px;
+}
+
+.recipe-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+  padding: 0 24px;
+}
+
+.recipe-mini-card {
+  background: white;
+  border-radius: 16px;
+  overflow: hidden;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  transition: transform 0.2s;
+  border-top: 4px solid var(--pomona-terracota);
+}
+
+.recipe-mini-card:nth-of-type(3n+2) {
+  border-top-color: var(--pomona-mostarda);
+}
+
+.recipe-mini-card:nth-of-type(3n+3) {
+  border-top-color: var(--pomona-azul);
+}
+
+.recipe-mini-card:hover {
+  transform: translateY(-4px);
+}
+
+.recipe-mini-image {
+  width: 100%;
+  height: 120px;
+  object-fit: cover;
+}
+
+.recipe-mini-content {
+  padding: 12px;
+}
+
+.recipe-mini-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--pomona-tinta);
+  margin-bottom: 4px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.recipe-mini-time {
+  font-size: 12px;
+  color: var(--pomona-texto-muted);
+}

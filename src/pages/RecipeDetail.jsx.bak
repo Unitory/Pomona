@@ -1,0 +1,205 @@
+import { useState } from 'react';
+import { ChevronLeft, Clock, Users, Heart, ChefHat } from 'lucide-react';
+import '../styles/RecipeDetail.css';
+
+function RecipeDetail({ recipe, onNavigate }) {
+  const [servings, setServings] = useState(1);
+  const [customServings, setCustomServings] = useState('');
+  const [useGrams, setUseGrams] = useState(false);
+  const [activeTab, setActiveTab] = useState('ingredients');
+  const [isFavorite, setIsFavorite] = useState(recipe?.isFavorite || false);
+
+  if (!recipe) {
+    return (
+      <div className="recipe-detail-screen">
+        <div className="recipe-detail-header">
+          <button className="icon-button" onClick={() => onNavigate('recipeList')}>
+            <ChevronLeft size={24} />
+          </button>
+        </div>
+        <p>Receita não encontrada</p>
+      </div>
+    );
+  }
+
+  const multiplier = customServings ? parseFloat(customServings) || 1 : servings;
+
+  const allIngredients = [
+    ...(recipe.ingredients || []),
+    ...(recipe.cobertura ? recipe.cobertura.map(ing => ({ ...ing, isCobertura: true })) : [])
+  ];
+
+  const getIngredientDisplay = (ingredient) => {
+    const adjustedQty = (ingredient.quantity * multiplier).toFixed(ingredient.quantity % 1 === 0 ? 0 : 1);
+
+    if (useGrams && ingredient.gramsEquivalent) {
+      return `${(ingredient.gramsEquivalent * multiplier).toFixed(0)}g`;
+    }
+
+    if (useGrams && !ingredient.gramsEquivalent) {
+      return '—';
+    }
+
+    return `${adjustedQty} ${ingredient.unit}${adjustedQty > 1 && ingredient.unit !== 'unidade' ? '' : ''}`;
+  };
+
+  return (
+    <div className="recipe-detail-screen">
+      <div className="recipe-detail-header">
+        <button className="icon-button" onClick={() => onNavigate('recipeList')}>
+          <ChevronLeft size={24} />
+        </button>
+        <button className="icon-button" onClick={() => setIsFavorite(!isFavorite)}>
+          <Heart
+            size={24}
+            fill={isFavorite ? '#4CAF7D' : 'none'}
+            stroke={isFavorite ? '#4CAF7D' : '#1a1a1a'}
+          />
+        </button>
+      </div>
+
+      <div className="recipe-detail-content">
+        <img src={recipe.image} alt={recipe.title} className="recipe-detail-image" />
+
+        <div className="recipe-detail-info">
+          <h1 className="recipe-detail-title">{recipe.title}</h1>
+
+          <div className="recipe-meta">
+            <div className="recipe-meta-item">
+              <Clock size={18} />
+              <span>{recipe.time} min</span>
+            </div>
+            <div className="recipe-meta-item">
+              <Users size={18} />
+              <span>{recipe.servings} porções</span>
+            </div>
+          </div>
+
+          <div className="servings-control">
+            <p className="servings-label">Ajustar quantidade</p>
+            <div className="servings-buttons">
+              <button
+                className={`servings-button ${servings === 0.5 && !customServings ? 'active' : ''}`}
+                onClick={() => { setServings(0.5); setCustomServings(''); }}
+              >
+                ½x
+              </button>
+              <button
+                className={`servings-button ${servings === 1 && !customServings ? 'active' : ''}`}
+                onClick={() => { setServings(1); setCustomServings(''); }}
+              >
+                1x
+              </button>
+              <button
+                className={`servings-button ${servings === 2 && !customServings ? 'active' : ''}`}
+                onClick={() => { setServings(2); setCustomServings(''); }}
+              >
+                2x
+              </button>
+              <input
+                type="number"
+                step="0.5"
+                min="0.5"
+                placeholder="Livre"
+                className="servings-input"
+                value={customServings}
+                onChange={(e) => setCustomServings(e.target.value)}
+              />
+            </div>
+          </div>
+
+          <div className="unit-toggle">
+            <button
+              className={`unit-toggle-button ${!useGrams ? 'active' : ''}`}
+              onClick={() => setUseGrams(false)}
+            >
+              Xícaras
+            </button>
+            <button
+              className={`unit-toggle-button ${useGrams ? 'active' : ''}`}
+              onClick={() => setUseGrams(true)}
+            >
+              Gramas
+            </button>
+          </div>
+
+          <div className="recipe-tabs">
+            <button
+              className={`recipe-tab ${activeTab === 'ingredients' ? 'active' : ''}`}
+              onClick={() => setActiveTab('ingredients')}
+            >
+              Ingredientes
+            </button>
+            <button
+              className={`recipe-tab ${activeTab === 'steps' ? 'active' : ''}`}
+              onClick={() => setActiveTab('steps')}
+            >
+              Modo de preparo
+            </button>
+          </div>
+
+          {activeTab === 'ingredients' && (
+            <div className="ingredients-list">
+              {recipe.cobertura && <p className="ingredient-section-title">Massa</p>}
+              {recipe.ingredients.map((ingredient, index) => (
+                <div key={index} className="ingredient-item">
+                  <div className="ingredient-bullet" />
+                  <span className="ingredient-quantity">{getIngredientDisplay(ingredient)}</span>
+                  <span className="ingredient-name">{ingredient.name}</span>
+                </div>
+              ))}
+              {recipe.cobertura && (
+                <>
+                  <p className="ingredient-section-title">Cobertura</p>
+                  {recipe.cobertura.map((ingredient, index) => (
+                    <div key={`cob-${index}`} className="ingredient-item">
+                      <div className="ingredient-bullet" />
+                      <span className="ingredient-quantity">{getIngredientDisplay(ingredient)}</span>
+                      <span className="ingredient-name">{ingredient.name}</span>
+                    </div>
+                  ))}
+                </>
+              )}
+            </div>
+          )}
+
+          {activeTab === 'steps' && (
+            <div className="steps-list">
+              {recipe.steps.map((step, index) => (
+                <div key={index} className="step-item">
+                  <div className="step-number">{index + 1}</div>
+                  <div className="step-content">
+                    <p className="step-text">{step.text}</p>
+                    {step.time && (
+                      <div className="step-time">
+                        <Clock size={14} />
+                        <span>{step.time} min</span>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {recipe.notes && (
+            <div className="recipe-notes">
+              <p className="notes-title">💡 Dica</p>
+              <p className="notes-text">{recipe.notes}</p>
+            </div>
+          )}
+
+          <button
+            className="cooking-mode-button"
+            onClick={() => onNavigate('cookingMode', recipe)}
+          >
+            <ChefHat size={20} />
+            Modo Cozinhar
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export default RecipeDetail;

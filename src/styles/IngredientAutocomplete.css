@@ -1,0 +1,36 @@
+.ingredient-autocomplete {
+  position: relative;
+  width: 100%;
+  flex: 1;
+}
+
+.ingredient-autocomplete-list {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  z-index: 20;
+  background: white;
+  border: 1px solid var(--pomona-borda);
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+  max-height: 220px;
+  overflow-y: auto;
+  list-style: none;
+  margin: 0;
+  padding: 6px;
+}
+
+.ingredient-autocomplete-item {
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-size: 14px;
+  color: var(--pomona-tinta);
+  cursor: pointer;
+}
+
+.ingredient-autocomplete-item.highlighted,
+.ingredient-autocomplete-item:hover {
+  background: var(--pomona-tint-terracota);
+  color: var(--pomona-bordo);
+}

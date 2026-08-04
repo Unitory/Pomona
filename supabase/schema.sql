@@ -1,0 +1,617 @@
+-- =============================================
+-- TABELAS
+-- =============================================
+
+-- Categorias de receitas
+CREATE TABLE IF NOT EXISTS categorias (
+  id SERIAL PRIMARY KEY,
+  nome TEXT NOT NULL UNIQUE,
+  icone TEXT
+);
+
+-- Ocasiões especiais
+CREATE TABLE IF NOT EXISTS ocasioes (
+  id SERIAL PRIMARY KEY,
+  nome TEXT NOT NULL UNIQUE,
+  icone TEXT
+);
+
+-- Receitas
+CREATE TABLE IF NOT EXISTS receitas (
+  id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+  user_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
+  titulo TEXT NOT NULL,
+  categoria_id INTEGER REFERENCES categorias(id),
+  ocasiao_id INTEGER REFERENCES ocasioes(id),
+  tempo_minutos INTEGER,
+  rendimento_base NUMERIC,
+  rendimento_unidade TEXT,
+  foto_url TEXT,
+  observacoes TEXT,
+  favorita BOOLEAN DEFAULT false,
+  contador_acessos INTEGER DEFAULT 0,
+  created_at TIMESTAMPTZ DEFAULT now()
+);
+
+-- Ingredientes das receitas
+CREATE TABLE IF NOT EXISTS ingredientes (
+  id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+  receita_id UUID NOT NULL REFERENCES receitas(id) ON DELETE CASCADE,
+  quantidade NUMERIC NOT NULL,
+  unidade TEXT NOT NULL,
+  nome TEXT NOT NULL,
+  ordem INTEGER NOT NULL
+);
+
+-- Passos do modo de preparo
+CREATE TABLE IF NOT EXISTS passos (
+  id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+  receita_id UUID NOT NULL REFERENCES receitas(id) ON DELETE CASCADE,
+  ordem INTEGER NOT NULL,
+  texto TEXT NOT NULL,
+  tempo_minutos INTEGER
+);
+
+-- Equivalências de medidas por usuário
+CREATE TABLE IF NOT EXISTS equivalencias (
+  id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+  user_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
+  nome_normalizado TEXT NOT NULL,
+  gramas_por_xicara NUMERIC NOT NULL,
+  UNIQUE(user_id, nome_normalizado)
+);
+
+-- =============================================
+-- ÍNDICES
+-- =============================================
+
+CREATE INDEX IF NOT EXISTS idx_receitas_user_id ON receitas(user_id);
+CREATE INDEX IF NOT EXISTS idx_receitas_categoria ON receitas(categoria_id);
+CREATE INDEX IF NOT EXISTS idx_receitas_ocasiao ON receitas(ocasiao_id);
+CREATE INDEX IF NOT EXISTS idx_ingredientes_receita ON ingredientes(receita_id);
+CREATE INDEX IF NOT EXISTS idx_passos_receita ON passos(receita_id);
+CREATE INDEX IF NOT EXISTS idx_equivalencias_user ON equivalencias(user_id);
+
+-- =============================================
+-- ROW LEVEL SECURITY (RLS)
+-- =============================================
+
+-- Habilitar RLS em todas as tabelas
+ALTER TABLE categorias ENABLE ROW LEVEL SECURITY;
+ALTER TABLE ocasioes ENABLE ROW LEVEL SECURITY;
+ALTER TABLE receitas ENABLE ROW LEVEL SECURITY;
+ALTER TABLE ingredientes ENABLE ROW LEVEL SECURITY;
+ALTER TABLE passos ENABLE ROW LEVEL SECURITY;
+ALTER TABLE equivalencias ENABLE ROW LEVEL SECURITY;
+
+-- Policies para categorias (leitura pública para autenticados)
+DROP POLICY IF EXISTS "Categorias visíveis para autenticados" ON categorias;
+CREATE POLICY "Categorias visíveis para autenticados"
+  ON categorias FOR SELECT
+  TO authenticated
+  USING (true);
+
+-- Policies para ocasiões (leitura pública para autenticados)
+DROP POLICY IF EXISTS "Ocasiões visíveis para autenticados" ON ocasioes;
+CREATE POLICY "Ocasiões visíveis para autenticados"
+  ON ocasioes FOR SELECT
+  TO authenticated
+  USING (true);
+
+-- Policies para receitas
+DROP POLICY IF EXISTS "Usuários veem apenas suas receitas" ON receitas;
+CREATE POLICY "Usuários veem apenas suas receitas"
+  ON receitas FOR SELECT
+  TO authenticated
+  USING (auth.uid() = user_id);
+
+DROP POLICY IF EXISTS "Usuários criam suas próprias receitas" ON receitas;
+CREATE POLICY "Usuários criam suas próprias receitas"
+  ON receitas FOR INSERT
+  TO authenticated
+  WITH CHECK (auth.uid() = user_id);
+
+DROP POLICY IF EXISTS "Usuários atualizam suas próprias receitas" ON receitas;
+CREATE POLICY "Usuários atualizam suas próprias receitas"
+  ON receitas FOR UPDATE
+  TO authenticated
+  USING (auth.uid() = user_id)
+  WITH CHECK (auth.uid() = user_id);
+
+DROP POLICY IF EXISTS "Usuários deletam suas próprias receitas" ON receitas;
+CREATE POLICY "Usuários deletam suas próprias receitas"
+  ON receitas FOR DELETE
+  TO authenticated
+  USING (auth.uid() = user_id);
+
+-- Policies para ingredientes (via join com receitas)
+DROP POLICY IF EXISTS "Usuários veem ingredientes de suas receitas" ON ingredientes;
+CREATE POLICY "Usuários veem ingredientes de suas receitas"
+  ON ingredientes FOR SELECT
+  TO authenticated
+  USING (
+    EXISTS (
+      SELECT 1 FROM receitas
+      WHERE receitas.id = ingredientes.receita_id
+      AND receitas.user_id = auth.uid()
+    )
+  );
+
+DROP POLICY IF EXISTS "Usuários criam ingredientes em suas receitas" ON ingredientes;
+CREATE POLICY "Usuários criam ingredientes em suas receitas"
+  ON ingredientes FOR INSERT
+  TO authenticated
+  WITH CHECK (
+    EXISTS (
+      SELECT 1 FROM receitas
+      WHERE receitas.id = ingredientes.receita_id
+      AND receitas.user_id = auth.uid()
+    )
+  );
+
+DROP POLICY IF EXISTS "Usuários atualizam ingredientes de suas receitas" ON ingredientes;
+CREATE POLICY "Usuários atualizam ingredientes de suas receitas"
+  ON ingredientes FOR UPDATE
+  TO authenticated
+  USING (
+    EXISTS (
+      SELECT 1 FROM receitas
+      WHERE receitas.id = ingredientes.receita_id
+      AND receitas.user_id = auth.uid()
+    )
+  );
+
+DROP POLICY IF EXISTS "Usuários deletam ingredientes de suas receitas" ON ingredientes;
+CREATE POLICY "Usuários deletam ingredientes de suas receitas"
+  ON ingredientes FOR DELETE
+  TO authenticated
+  USING (
+    EXISTS (
+      SELECT 1 FROM receitas
+      WHERE receitas.id = ingredientes.receita_id
+      AND receitas.user_id = auth.uid()
+    )
+  );
+
+-- Policies para passos (via join com receitas)
+DROP POLICY IF EXISTS "Usuários veem passos de suas receitas" ON passos;
+CREATE POLICY "Usuários veem passos de suas receitas"
+  ON passos FOR SELECT
+  TO authenticated
+  USING (
+    EXISTS (
+      SELECT 1 FROM receitas
+      WHERE receitas.id = passos.receita_id
+      AND receitas.user_id = auth.uid()
+    )
+  );
+
+DROP POLICY IF EXISTS "Usuários criam passos em suas receitas" ON passos;
+CREATE POLICY "Usuários criam passos em suas receitas"
+  ON passos FOR INSERT
+  TO authenticated
+  WITH CHECK (
+    EXISTS (
+      SELECT 1 FROM receitas
+      WHERE receitas.id = passos.receita_id
+      AND receitas.user_id = auth.uid()
+    )
+  );
+
+DROP POLICY IF EXISTS "Usuários atualizam passos de suas receitas" ON passos;
+CREATE POLICY "Usuários atualizam passos de suas receitas"
+  ON passos FOR UPDATE
+  TO authenticated
+  USING (
+    EXISTS (
+      SELECT 1 FROM receitas
+      WHERE receitas.id = passos.receita_id
+      AND receitas.user_id = auth.uid()
+    )
+  );
+
+DROP POLICY IF EXISTS "Usuários deletam passos de suas receitas" ON passos;
+CREATE POLICY "Usuários deletam passos de suas receitas"
+  ON passos FOR DELETE
+  TO authenticated
+  USING (
+    EXISTS (
+      SELECT 1 FROM receitas
+      WHERE receitas.id = passos.receita_id
+      AND receitas.user_id = auth.uid()
+    )
+  );
+
+-- Policies para equivalências
+DROP POLICY IF EXISTS "Usuários veem suas próprias equivalências" ON equivalencias;
+CREATE POLICY "Usuários veem suas próprias equivalências"
+  ON equivalencias FOR SELECT
+  TO authenticated
+  USING (auth.uid() = user_id);
+
+DROP POLICY IF EXISTS "Usuários criam suas próprias equivalências" ON equivalencias;
+CREATE POLICY "Usuários criam suas próprias equivalências"
+  ON equivalencias FOR INSERT
+  TO authenticated
+  WITH CHECK (auth.uid() = user_id);
+
+DROP POLICY IF EXISTS "Usuários atualizam suas próprias equivalências" ON equivalencias;
+CREATE POLICY "Usuários atualizam suas próprias equivalências"
+  ON equivalencias FOR UPDATE
+  TO authenticated
+  USING (auth.uid() = user_id)
+  WITH CHECK (auth.uid() = user_id);
+
+DROP POLICY IF EXISTS "Usuários deletam suas próprias equivalências" ON equivalencias;
+CREATE POLICY "Usuários deletam suas próprias equivalências"
+  ON equivalencias FOR DELETE
+  TO authenticated
+  USING (auth.uid() = user_id);
+
+-- =============================================
+-- SEEDS
+-- =============================================
+
+-- Inserir categorias
+INSERT INTO categorias (nome, icone) VALUES
+  ('Doces', '🍰'),
+  ('Salgados', '🥟'),
+  ('Massas', '🍝'),
+  ('Carnes', '🥩'),
+  ('Sopas', '🍲'),
+  ('Bebidas', '🥤'),
+  ('Lanches', '🥪'),
+  ('Saladas', '🥗')
+ON CONFLICT (nome) DO NOTHING;
+
+-- Inserir ocasiões
+INSERT INTO ocasioes (nome, icone) VALUES
+  ('Natal', '🎄'),
+  ('Ano Novo', '🎆'),
+  ('Páscoa', '🐰'),
+  ('Festa Junina', '🌽'),
+  ('Halloween', '🎃'),
+  ('Carnaval', '🎭'),
+  ('Aniversário', '🎂'),
+  ('Churrasco', '🍖')
+ON CONFLICT (nome) DO NOTHING;
+
+-- =============================================
+-- FUNCTION E TRIGGER PARA EQUIVALÊNCIAS PADRÃO
+-- =============================================
+
+-- Function para criar equivalências padrão para novos usuários
+CREATE OR REPLACE FUNCTION create_default_equivalencias()
+RETURNS TRIGGER AS $$
+BEGIN
+  INSERT INTO public.equivalencias (user_id, nome_normalizado, gramas_por_xicara) VALUES
+    (NEW.id, 'farinha de trigo', 120),
+    (NEW.id, 'açúcar', 200),
+    (NEW.id, 'açúcar de confeiteiro', 120),
+    (NEW.id, 'manteiga', 227),
+    (NEW.id, 'arroz cru', 185),
+    (NEW.id, 'aveia em flocos', 90),
+    (NEW.id, 'amido de milho', 128),
+    (NEW.id, 'chocolate em pó', 100),
+    (NEW.id, 'coco ralado', 80),
+    (NEW.id, 'mel', 340);
+  RETURN NEW;
+END;
+$$ LANGUAGE plpgsql SECURITY DEFINER;
+
+-- Trigger que executa após criação de usuário
+DROP TRIGGER IF EXISTS on_auth_user_created ON auth.users;
+CREATE TRIGGER on_auth_user_created
+  AFTER INSERT ON auth.users
+  FOR EACH ROW
+  EXECUTE FUNCTION create_default_equivalencias();
+
+-- =============================================
+-- FUNCTION PARA INCREMENTAR CONTADOR DE ACESSOS
+-- =============================================
+
+CREATE OR REPLACE FUNCTION increment_access_count(recipe_id UUID)
+RETURNS VOID AS $$
+BEGIN
+  UPDATE public.receitas
+  SET contador_acessos = COALESCE(contador_acessos, 0) + 1
+  WHERE id = recipe_id;
+END;
+$$ LANGUAGE plpgsql SECURITY DEFINER;
+
+-- =============================================
+-- CATÁLOGO DE INGREDIENTES (autocomplete)
+-- =============================================
+
+CREATE TABLE IF NOT EXISTS ingredientes_catalogo (
+  id SERIAL PRIMARY KEY,
+  nome TEXT NOT NULL UNIQUE,
+  unidade_padrao TEXT
+);
+
+CREATE INDEX IF NOT EXISTS idx_ingredientes_catalogo_nome ON ingredientes_catalogo(nome text_pattern_ops);
+
+ALTER TABLE ingredientes_catalogo ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS "Catálogo de ingredientes visível para autenticados" ON ingredientes_catalogo;
+CREATE POLICY "Catálogo de ingredientes visível para autenticados"
+  ON ingredientes_catalogo FOR SELECT
+  TO authenticated
+  USING (true);
+
+INSERT INTO ingredientes_catalogo (nome, unidade_padrao) VALUES
+  -- Farinhas, féculas e fermentos
+  ('Farinha de trigo', 'xícara'),
+  ('Farinha de trigo integral', 'xícara'),
+  ('Farinha de rosca', 'xícara'),
+  ('Farinha de mandioca', 'xícara'),
+  ('Farinha de milho', 'xícara'),
+  ('Farinha de arroz', 'xícara'),
+  ('Farinha de aveia', 'xícara'),
+  ('Fubá', 'xícara'),
+  ('Amido de milho', 'colher de sopa'),
+  ('Polvilho azedo', 'xícara'),
+  ('Polvilho doce', 'xícara'),
+  ('Fermento químico', 'colher de chá'),
+  ('Fermento biológico seco', 'colher de chá'),
+  ('Fermento biológico fresco', 'grama'),
+  ('Bicarbonato de sódio', 'colher de chá'),
+  ('Gelatina em pó incolor', 'colher de sopa'),
+  ('Gelatina em pó sabor morango', 'unidade'),
+
+  -- Açúcares e adoçantes
+  ('Açúcar refinado', 'xícara'),
+  ('Açúcar cristal', 'xícara'),
+  ('Açúcar mascavo', 'xícara'),
+  ('Açúcar de confeiteiro', 'xícara'),
+  ('Açúcar demerara', 'xícara'),
+  ('Mel', 'colher de sopa'),
+  ('Melado de cana', 'colher de sopa'),
+  ('Adoçante', 'colher de chá'),
+  ('Glucose de milho', 'colher de sopa'),
+
+  -- Laticínios e ovos
+  ('Leite integral', 'xícara'),
+  ('Leite desnatado', 'xícara'),
+  ('Leite em pó', 'colher de sopa'),
+  ('Leite condensado', 'lata'),
+  ('Creme de leite', 'caixa'),
+  ('Manteiga', 'colher de sopa'),
+  ('Margarina', 'colher de sopa'),
+  ('Requeijão', 'colher de sopa'),
+  ('Cream cheese', 'colher de sopa'),
+  ('Queijo mussarela', 'grama'),
+  ('Queijo prato', 'grama'),
+  ('Queijo parmesão ralado', 'colher de sopa'),
+  ('Queijo minas', 'grama'),
+  ('Queijo coalho', 'grama'),
+  ('Queijo cheddar', 'fatia'),
+  ('Iogurte natural', 'unidade'),
+  ('Ovo', 'unidade'),
+  ('Clara de ovo', 'unidade'),
+  ('Gema de ovo', 'unidade'),
+
+  -- Óleos e gorduras
+  ('Óleo de soja', 'xícara'),
+  ('Óleo de girassol', 'xícara'),
+  ('Azeite de oliva', 'colher de sopa'),
+  ('Óleo de coco', 'colher de sopa'),
+  ('Banha de porco', 'colher de sopa'),
+
+  -- Carnes, aves e peixes
+  ('Peito de frango', 'grama'),
+  ('Coxa de frango', 'unidade'),
+  ('Frango inteiro', 'unidade'),
+  ('Carne moída', 'grama'),
+  ('Carne bovina para cozinhar', 'grama'),
+  ('Alcatra', 'grama'),
+  ('Picanha', 'grama'),
+  ('Filé mignon', 'grama'),
+  ('Costela bovina', 'grama'),
+  ('Carne de porco', 'grama'),
+  ('Lombo suíno', 'grama'),
+  ('Bacon', 'fatia'),
+  ('Linguiça calabresa', 'grama'),
+  ('Linguiça toscana', 'grama'),
+  ('Presunto', 'fatia'),
+  ('Peito de peru', 'fatia'),
+  ('Tilápia', 'grama'),
+  ('Salmão', 'grama'),
+  ('Bacalhau', 'grama'),
+  ('Camarão', 'grama'),
+  ('Atum em lata', 'lata'),
+  ('Sardinha em lata', 'lata'),
+
+  -- Legumes, verduras e tubérculos
+  ('Batata', 'unidade'),
+  ('Batata doce', 'unidade'),
+  ('Mandioca', 'grama'),
+  ('Cenoura', 'unidade'),
+  ('Cebola', 'unidade'),
+  ('Cebola roxa', 'unidade'),
+  ('Alho', 'dente'),
+  ('Tomate', 'unidade'),
+  ('Tomate cereja', 'xícara'),
+  ('Pimentão verde', 'unidade'),
+  ('Pimentão vermelho', 'unidade'),
+  ('Pimentão amarelo', 'unidade'),
+  ('Abobrinha', 'unidade'),
+  ('Abóbora', 'grama'),
+  ('Berinjela', 'unidade'),
+  ('Chuchu', 'unidade'),
+  ('Pepino', 'unidade'),
+  ('Alface', 'folha'),
+  ('Rúcula', 'xícara'),
+  ('Espinafre', 'xícara'),
+  ('Couve', 'folha'),
+  ('Repolho', 'xícara'),
+  ('Brócolis', 'xícara'),
+  ('Couve-flor', 'xícara'),
+  ('Vagem', 'xícara'),
+  ('Milho verde', 'xícara'),
+  ('Ervilha', 'xícara'),
+  ('Beterraba', 'unidade'),
+  ('Quiabo', 'xícara'),
+  ('Palmito', 'grama'),
+  ('Champignon', 'xícara'),
+  ('Cogumelo paris', 'xícara'),
+
+  -- Temperos e ervas
+  ('Sal', 'colher de chá'),
+  ('Pimenta do reino', 'colher de chá'),
+  ('Pimenta calabresa', 'colher de chá'),
+  ('Páprica doce', 'colher de chá'),
+  ('Páprica picante', 'colher de chá'),
+  ('Cominho', 'colher de chá'),
+  ('Orégano', 'colher de chá'),
+  ('Manjericão', 'folha'),
+  ('Salsinha', 'colher de sopa'),
+  ('Cebolinha', 'colher de sopa'),
+  ('Coentro', 'colher de sopa'),
+  ('Louro', 'folha'),
+  ('Alecrim', 'ramo'),
+  ('Tomilho', 'ramo'),
+  ('Canela em pó', 'colher de chá'),
+  ('Canela em pau', 'unidade'),
+  ('Cravo da índia', 'unidade'),
+  ('Noz-moscada', 'colher de chá'),
+  ('Gengibre', 'colher de chá'),
+  ('Curry', 'colher de chá'),
+  ('Açafrão', 'colher de chá'),
+  ('Colorau', 'colher de chá'),
+  ('Caldo de legumes', 'tablete'),
+  ('Caldo de galinha', 'tablete'),
+  ('Molho de soja', 'colher de sopa'),
+  ('Molho inglês', 'colher de sopa'),
+  ('Molho de pimenta', 'colher de chá'),
+  ('Vinagre branco', 'colher de sopa'),
+  ('Vinagre de maçã', 'colher de sopa'),
+  ('Suco de limão', 'colher de sopa'),
+  ('Extrato de tomate', 'colher de sopa'),
+  ('Molho de tomate pronto', 'xícara'),
+  ('Mostarda', 'colher de sopa'),
+  ('Maionese', 'colher de sopa'),
+  ('Ketchup', 'colher de sopa'),
+
+  -- Grãos, massas e cereais
+  ('Arroz branco', 'xícara'),
+  ('Arroz integral', 'xícara'),
+  ('Feijão carioca', 'xícara'),
+  ('Feijão preto', 'xícara'),
+  ('Lentilha', 'xícara'),
+  ('Grão-de-bico', 'xícara'),
+  ('Quinoa', 'xícara'),
+  ('Aveia em flocos', 'xícara'),
+  ('Macarrão espaguete', 'grama'),
+  ('Macarrão penne', 'grama'),
+  ('Macarrão parafuso', 'grama'),
+  ('Lasanha (massa)', 'unidade'),
+  ('Massa de pastel', 'unidade'),
+  ('Massa folhada', 'unidade'),
+  ('Pão de forma', 'fatia'),
+  ('Pão francês', 'unidade'),
+  ('Pão de alho', 'unidade'),
+  ('Tapioca (goma)', 'colher de sopa'),
+  ('Granola', 'xícara'),
+
+  -- Chocolates e ingredientes de doces
+  ('Chocolate em pó', 'colher de sopa'),
+  ('Chocolate meio amargo', 'grama'),
+  ('Chocolate ao leite', 'grama'),
+  ('Chocolate branco', 'grama'),
+  ('Cacau em pó', 'colher de sopa'),
+  ('Achocolatado em pó', 'colher de sopa'),
+  ('Coco ralado', 'xícara'),
+  ('Leite de coco', 'xícara'),
+  ('Essência de baunilha', 'colher de chá'),
+  ('Raspas de limão', 'colher de chá'),
+  ('Raspas de laranja', 'colher de chá'),
+  ('Confeitos coloridos', 'colher de sopa'),
+  ('Granulado de chocolate', 'colher de sopa'),
+  ('Doce de leite', 'colher de sopa'),
+  ('Goiabada', 'grama'),
+
+  -- Frutas
+  ('Banana', 'unidade'),
+  ('Banana nanica', 'unidade'),
+  ('Maçã', 'unidade'),
+  ('Limão', 'unidade'),
+  ('Laranja', 'unidade'),
+  ('Abacaxi', 'unidade'),
+  ('Morango', 'xícara'),
+  ('Uva', 'xícara'),
+  ('Manga', 'unidade'),
+  ('Mamão', 'unidade'),
+  ('Abacate', 'unidade'),
+  ('Coco fresco', 'unidade'),
+  ('Maracujá', 'unidade'),
+  ('Uva passa', 'colher de sopa'),
+
+  -- Nozes e sementes
+  ('Castanha do pará', 'xícara'),
+  ('Castanha de caju', 'xícara'),
+  ('Amendoim', 'xícara'),
+  ('Amêndoa', 'xícara'),
+  ('Nozes', 'xícara'),
+  ('Semente de chia', 'colher de sopa'),
+  ('Semente de linhaça', 'colher de sopa'),
+  ('Gergelim', 'colher de sopa'),
+
+  -- Bebidas usadas em receitas
+  ('Água', 'xícara'),
+  ('Água morna', 'xícara'),
+  ('Vinho branco', 'xícara'),
+  ('Vinho tinto', 'xícara'),
+  ('Cerveja', 'lata'),
+  ('Café coado', 'xícara'),
+  ('Café em pó', 'colher de sopa')
+ON CONFLICT (nome) DO NOTHING;
+
+-- =============================================
+-- STORAGE (bucket de fotos: receitas e avatares)
+-- =============================================
+
+INSERT INTO storage.buckets (id, name, public)
+VALUES ('receitas', 'receitas', true)
+ON CONFLICT (id) DO NOTHING;
+
+-- Upload: usuário só pode enviar para a própria pasta ({user_id}/...)
+DROP POLICY IF EXISTS "Usuários autenticados podem fazer upload" ON storage.objects;
+CREATE POLICY "Usuários autenticados podem fazer upload"
+  ON storage.objects FOR INSERT
+  TO authenticated
+  WITH CHECK (
+    bucket_id = 'receitas'
+    AND auth.uid()::text = (storage.foldername(name))[1]
+  );
+
+-- Update: necessário para o avatar, que sobrescreve o mesmo arquivo (upsert)
+DROP POLICY IF EXISTS "Usuários atualizam seus próprios arquivos" ON storage.objects;
+CREATE POLICY "Usuários atualizam seus próprios arquivos"
+  ON storage.objects FOR UPDATE
+  TO authenticated
+  USING (
+    bucket_id = 'receitas'
+    AND auth.uid()::text = (storage.foldername(name))[1]
+  )
+  WITH CHECK (
+    bucket_id = 'receitas'
+    AND auth.uid()::text = (storage.foldername(name))[1]
+  );
+
+-- Delete: usuário só pode apagar arquivos da própria pasta
+DROP POLICY IF EXISTS "Usuários deletam apenas suas fotos" ON storage.objects;
+CREATE POLICY "Usuários deletam apenas suas fotos"
+  ON storage.objects FOR DELETE
+  TO authenticated
+  USING (
+    bucket_id = 'receitas'
+    AND auth.uid()::text = (storage.foldername(name))[1]
+  );
+
+-- Select: bucket é público, qualquer um (autenticado ou não) pode visualizar
+DROP POLICY IF EXISTS "Todos podem visualizar fotos" ON storage.objects;
+CREATE POLICY "Todos podem visualizar fotos"
+  ON storage.objects FOR SELECT
+  TO authenticated, anon
+  USING (bucket_id = 'receitas');
