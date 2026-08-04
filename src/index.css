@@ -28,8 +28,17 @@
   box-sizing: border-box;
 }
 
-body {
+html, body {
   margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  position: fixed;
+  -webkit-overflow-scrolling: touch;
+}
+
+body {
   font-family: var(--font-body);
   color: var(--pomona-tinta);
   -webkit-font-smoothing: antialiased;
@@ -42,5 +51,10 @@ h1, h2, h3, h4, h5, h6 {
 
 #root {
   width: 100%;
-  height: 100vh;
+  height: 100%;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
 }
