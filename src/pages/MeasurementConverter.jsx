@@ -1,11 +1,14 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Plus, X, Edit2, Check } from 'lucide-react';
 import { useEquivalencias } from '../hooks/useEquivalencias';
+import { useEquivalenciasCatalogo } from '../hooks/useEquivalenciasCatalogo';
 import '../styles/MeasurementConverter.css';
 import BottomNav from '../components/BottomNav';
 
 function MeasurementConverter({ onNavigate }) {
-  const { equivalencias, loading, addEquivalencia, updateEquivalencia, deleteEquivalencia } = useEquivalencias();
+  const { equivalencias, loading: loadingUser, addEquivalencia, updateEquivalencia, deleteEquivalencia } = useEquivalencias();
+  const { catalogo, loading: loadingCatalogo } = useEquivalenciasCatalogo();
+  const loading = loadingUser || loadingCatalogo;
 
   const [selectedIngredient, setSelectedIngredient] = useState('');
   const [inputValue, setInputValue] = useState('1');
@@ -15,7 +18,34 @@ function MeasurementConverter({ onNavigate }) {
   const [editingId, setEditingId] = useState(null);
   const [editValue, setEditValue] = useState('');
 
-  const selectedEq = equivalencias.find(eq => eq.nome_normalizado === selectedIngredient);
+  // Lista combinada: itens pessoais do usuário têm prioridade sobre o
+  // catálogo pronto (caso o usuário tenha personalizado um valor). Itens
+  // do catálogo que não foram personalizados aparecem como "somente leitura"
+  // (sem id próprio) até o usuário editá-los, o que cria uma versão pessoal.
+  const mergedEquivalencias = useMemo(() => {
+    const userByName = new Map(equivalencias.map((eq) => [eq.nome_normalizado, eq]));
+    const fromCatalog = catalogo.map((item) => {
+      const userVersion = userByName.get(item.nome_normalizado);
+      if (userVersion) return { ...userVersion, isCustom: true };
+      return {
+        id: null,
+        nome_normalizado: item.nome_normalizado,
+        gramas_por_xicara: item.gramas_por_xicara,
+        isCustom: false,
+      };
+    });
+
+    const catalogNames = new Set(catalogo.map((item) => item.nome_normalizado));
+    const onlyUser = equivalencias
+      .filter((eq) => !catalogNames.has(eq.nome_normalizado))
+      .map((eq) => ({ ...eq, isCustom: true }));
+
+    return [...fromCatalog, ...onlyUser].sort((a, b) =>
+      a.nome_normalizado.localeCompare(b.nome_normalizado, 'pt-BR')
+    );
+  }, [catalogo, equivalencias]);
+
+  const selectedEq = mergedEquivalencias.find(eq => eq.nome_normalizado === selectedIngredient);
 
   const convert = () => {
     if (!selectedEq) return {};
@@ -62,15 +92,21 @@ function MeasurementConverter({ onNavigate }) {
     }
   };
 
-  const handleUpdateEquivalencia = async (id) => {
-    if (editValue) {
-      try {
-        await updateEquivalencia(id, editValue);
-        setEditingId(null);
-        setEditValue('');
-      } catch (err) {
-        alert(`Erro ao atualizar: ${err.message}`);
+  const handleUpdateEquivalencia = async (eq) => {
+    if (!editValue) return;
+    try {
+      if (eq.isCustom) {
+        // Já é um item pessoal do usuário: só atualiza o valor.
+        await updateEquivalencia(eq.id, editValue);
+      } else {
+        // Item vindo do catálogo pronto: editar cria uma versão pessoal
+        // (não altera o catálogo global, que é compartilhado).
+        await addEquivalencia(eq.nome_normalizado, editValue);
       }
+      setEditingId(null);
+      setEditValue('');
+    } catch (err) {
+      alert(`Erro ao atualizar: ${err.message}`);
     }
   };
 
@@ -105,8 +141,8 @@ function MeasurementConverter({ onNavigate }) {
                   onChange={(e) => setSelectedIngredient(e.target.value)}
                 >
                   <option value="">Selecione um ingrediente...</option>
-                  {equivalencias.map(eq => (
-                    <option key={eq.id} value={eq.nome_normalizado}>
+                  {mergedEquivalencias.map(eq => (
+                    <option key={eq.nome_normalizado} value={eq.nome_normalizado}>
                       {eq.nome_normalizado.charAt(0).toUpperCase() + eq.nome_normalizado.slice(1)}
                     </option>
                   ))}
@@ -206,13 +242,21 @@ function MeasurementConverter({ onNavigate }) {
 
             <div className="conversion-table-section">
               <h3 className="table-title">Tabela de Equivalências</h3>
+              <p style={{ fontSize: '13px', color: 'var(--pomona-texto-muted-light)', marginTop: '-8px', marginBottom: '12px' }}>
+                Lista pronta com os ingredientes mais comuns. Edite um valor pra criar sua versão personalizada.
+              </p>
               <div className="conversion-table">
-                {equivalencias.map((eq) => (
-                  <div key={eq.id} className="table-row">
+                {mergedEquivalencias.map((eq) => (
+                  <div key={eq.nome_normalizado} className="table-row">
                     <span className="table-ingredient">
                       {eq.nome_normalizado.charAt(0).toUpperCase() + eq.nome_normalizado.slice(1)}
+                      {!eq.isCustom && (
+                        <span style={{ fontSize: '11px', color: 'var(--pomona-texto-muted-light)', marginLeft: '6px' }}>
+                          (padrão)
+                        </span>
+                      )}
                     </span>
-                    {editingId === eq.id ? (
+                    {editingId === eq.nome_normalizado ? (
                       <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
                         <input
                           type="number"
@@ -223,7 +267,7 @@ function MeasurementConverter({ onNavigate }) {
                           style={{ width: '80px', padding: '4px 8px' }}
                         />
                         <button
-                          onClick={() => handleUpdateEquivalencia(eq.id)}
+                          onClick={() => handleUpdateEquivalencia(eq)}
                           style={{
                             background: 'none',
                             border: 'none',
@@ -252,7 +296,7 @@ function MeasurementConverter({ onNavigate }) {
                         <span className="table-value">1 xíc = {eq.gramas_por_xicara}g</span>
                         <button
                           onClick={() => {
-                            setEditingId(eq.id);
+                            setEditingId(eq.nome_normalizado);
                             setEditValue(eq.gramas_por_xicara);
                           }}
                           style={{
@@ -265,18 +309,20 @@ function MeasurementConverter({ onNavigate }) {
                         >
                           <Edit2 size={16} />
                         </button>
-                        <button
-                          onClick={() => handleDeleteEquivalencia(eq.id, eq.nome_normalizado)}
-                          style={{
-                            background: 'none',
-                            border: 'none',
-                            color: '#DC2626',
-                            cursor: 'pointer',
-                            padding: 0,
-                          }}
-                        >
-                          <X size={16} />
-                        </button>
+                        {eq.isCustom && (
+                          <button
+                            onClick={() => handleDeleteEquivalencia(eq.id, eq.nome_normalizado)}
+                            style={{
+                              background: 'none',
+                              border: 'none',
+                              color: '#DC2626',
+                              cursor: 'pointer',
+                              padding: 0,
+                            }}
+                          >
+                            <X size={16} />
+                          </button>
+                        )}
                       </div>
                     )}
                   </div>

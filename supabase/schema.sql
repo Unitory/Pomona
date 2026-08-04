@@ -277,34 +277,16 @@ INSERT INTO ocasioes (nome, icone) VALUES
 ON CONFLICT (nome) DO NOTHING;
 
 -- =============================================
--- FUNCTION E TRIGGER PARA EQUIVALÊNCIAS PADRÃO
+-- (REMOVIDO) FUNCTION E TRIGGER DE EQUIVALÊNCIAS PADRÃO
 -- =============================================
-
--- Function para criar equivalências padrão para novos usuários
-CREATE OR REPLACE FUNCTION create_default_equivalencias()
-RETURNS TRIGGER AS $$
-BEGIN
-  INSERT INTO public.equivalencias (user_id, nome_normalizado, gramas_por_xicara) VALUES
-    (NEW.id, 'farinha de trigo', 120),
-    (NEW.id, 'açúcar', 200),
-    (NEW.id, 'açúcar de confeiteiro', 120),
-    (NEW.id, 'manteiga', 227),
-    (NEW.id, 'arroz cru', 185),
-    (NEW.id, 'aveia em flocos', 90),
-    (NEW.id, 'amido de milho', 128),
-    (NEW.id, 'chocolate em pó', 100),
-    (NEW.id, 'coco ralado', 80),
-    (NEW.id, 'mel', 340);
-  RETURN NEW;
-END;
-$$ LANGUAGE plpgsql SECURITY DEFINER;
-
--- Trigger que executa após criação de usuário
+-- Antes, cada novo usuário recebia 10 equivalências fixas copiadas pra
+-- sua conta. Isso foi substituído pelo catálogo global "equivalencias_catalogo"
+-- (ver mais abaixo), que já vem pronto com uma lista bem mais completa e
+-- não precisa ser duplicado por usuário. A tabela "equivalencias" por
+-- usuário continua existindo, mas agora serve só para adições/ajustes
+-- pessoais do usuário.
 DROP TRIGGER IF EXISTS on_auth_user_created ON auth.users;
-CREATE TRIGGER on_auth_user_created
-  AFTER INSERT ON auth.users
-  FOR EACH ROW
-  EXECUTE FUNCTION create_default_equivalencias();
+DROP FUNCTION IF EXISTS create_default_equivalencias();
 
 -- =============================================
 -- FUNCTION PARA INCREMENTAR CONTADOR DE ACESSOS
@@ -566,6 +548,128 @@ INSERT INTO ingredientes_catalogo (nome, unidade_padrao) VALUES
   ('Café coado', 'xícara'),
   ('Café em pó', 'colher de sopa')
 ON CONFLICT (nome) DO NOTHING;
+
+-- =============================================
+-- CATÁLOGO DE EQUIVALÊNCIAS DE MEDIDAS (conversor)
+-- =============================================
+-- Base pronta e compartilhada de gramas por xícara para os ingredientes
+-- mais comuns na cozinha brasileira. É somente leitura para os usuários;
+-- cada usuário pode ainda adicionar/editar os SEUS próprios ingredientes
+-- na tabela "equivalencias" (per-user), que tem prioridade sobre o
+-- catálogo global quando o nome coincide.
+
+CREATE TABLE IF NOT EXISTS equivalencias_catalogo (
+  id SERIAL PRIMARY KEY,
+  nome_normalizado TEXT NOT NULL UNIQUE,
+  gramas_por_xicara NUMERIC NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_equivalencias_catalogo_nome ON equivalencias_catalogo(nome_normalizado text_pattern_ops);
+
+ALTER TABLE equivalencias_catalogo ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS "Catálogo de equivalências visível para autenticados" ON equivalencias_catalogo;
+CREATE POLICY "Catálogo de equivalências visível para autenticados"
+  ON equivalencias_catalogo FOR SELECT
+  TO authenticated
+  USING (true);
+
+INSERT INTO equivalencias_catalogo (nome_normalizado, gramas_por_xicara) VALUES
+  -- Farinhas, féculas e fermentos
+  ('farinha de trigo', 120),
+  ('farinha de trigo integral', 130),
+  ('farinha de rosca', 108),
+  ('farinha de mandioca', 115),
+  ('farinha de milho', 160),
+  ('farinha de arroz', 158),
+  ('farinha de aveia', 90),
+  ('fubá', 150),
+  ('amido de milho', 128),
+  ('polvilho azedo', 140),
+  ('polvilho doce', 140),
+  ('fermento químico', 4),
+  ('fermento biológico seco', 4),
+  ('fermento biológico fresco', 8),
+  ('bicarbonato de sódio', 220),
+
+  -- Açúcares e adoçantes
+  ('açúcar', 200),
+  ('açúcar refinado', 200),
+  ('açúcar cristal', 180),
+  ('açúcar de confeiteiro', 120),
+  ('açúcar mascavo', 220),
+  ('açúcar demerara', 190),
+  ('mel', 340),
+  ('melado de cana', 340),
+  ('glucose de milho', 330),
+
+  -- Gorduras e laticínios
+  ('manteiga', 227),
+  ('margarina', 227),
+  ('óleo', 218),
+  ('óleo de soja', 218),
+  ('azeite de oliva', 216),
+  ('leite', 240),
+  ('leite integral', 240),
+  ('leite desnatado', 245),
+  ('leite condensado', 330),
+  ('creme de leite', 240),
+  ('iogurte natural', 245),
+  ('queijo ralado', 100),
+  ('queijo parmesão ralado', 90),
+  ('requeijão', 250),
+  ('cream cheese', 232),
+
+  -- Grãos, cereais e leguminosas cruas
+  ('arroz cru', 185),
+  ('arroz integral cru', 190),
+  ('feijão cru', 190),
+  ('lentilha crua', 200),
+  ('grão de bico cru', 200),
+  ('quinoa crua', 170),
+  ('aveia em flocos', 90),
+  ('granola', 100),
+  ('milho de pipoca', 165),
+  ('macarrão cru', 100),
+
+  -- Chocolate e confeitaria
+  ('chocolate em pó', 100),
+  ('chocolate em pó 50%', 100),
+  ('achocolatado em pó', 130),
+  ('chocolate ao leite picado', 170),
+  ('chocolate meio amargo picado', 170),
+  ('gotas de chocolate', 170),
+  ('coco ralado', 80),
+  ('leite de coco', 240),
+  ('geleia', 320),
+  ('goiabada em pedaços', 200),
+
+  -- Frutas, secos e sementes
+  ('uva passa', 145),
+  ('damasco seco picado', 130),
+  ('tâmara picada', 145),
+  ('castanha de caju picada', 130),
+  ('castanha do pará picada', 135),
+  ('amendoim picado', 145),
+  ('amêndoas laminadas', 90),
+  ('nozes', 100),
+  ('semente de chia', 12),
+  ('semente de linhaça', 10),
+  ('gergelim', 10),
+
+  -- Temperos e outros secos
+  ('sal', 240),
+  ('sal refinado', 240),
+  ('canela em pó', 8),
+  ('café em pó', 6),
+
+  -- Líquidos diversos
+  ('água', 240),
+  ('vinho branco', 235),
+  ('vinho tinto', 235),
+  ('caldo de legumes', 240),
+  ('suco de limão', 240)
+ON CONFLICT (nome_normalizado) DO NOTHING;
 
 -- =============================================
 -- STORAGE (bucket de fotos: receitas e avatares)

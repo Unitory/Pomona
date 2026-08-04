@@ -1,4 +1,4 @@
-import { Home, BookOpen, PlusCircle, SlidersHorizontal, User } from 'lucide-react';
+import { Home, BookOpen, PlusCircle, Heart, User } from 'lucide-react';
 import '../styles/BottomNav.css';
 
 function BottomNav({ currentTab, onNavigate }) {
@@ -6,7 +6,7 @@ function BottomNav({ currentTab, onNavigate }) {
     { id: 'home', icon: Home, label: 'Início', screen: 'dashboard' },
     { id: 'recipes', icon: BookOpen, label: 'Receitas', screen: 'recipeList' },
     { id: 'add', icon: PlusCircle, label: 'Adicionar', screen: 'addRecipe' },
-    { id: 'converter', icon: SlidersHorizontal, label: 'Converter', screen: 'converter' },
+    { id: 'favorites', icon: Heart, label: 'Favoritas', screen: 'favorites' },
     { id: 'profile', icon: User, label: 'Perfil', screen: 'profile' },
   ];
 

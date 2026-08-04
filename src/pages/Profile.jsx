@@ -45,10 +45,9 @@ function Profile({ onNavigate, onLogout }) {
   }, []);
 
   const menuItems = [
-    { label: 'Minhas Receitas Favoritas', action: () => onNavigate('recipeList') },
-    { label: 'Configurações', action: () => alert('Tela de configurações') },
-    { label: 'Sobre o App', action: () => alert('Sobre o app') },
-    { label: 'Ajuda', action: () => alert('Tela de ajuda') },
+    { label: 'Minhas Receitas Favoritas', action: () => onNavigate('favorites') },
+    { label: 'Conversor de Medidas', action: () => onNavigate('converter') },
+    { label: 'Configurações', action: () => onNavigate('settings') },
   ];
 
   const handleLogout = async () => {

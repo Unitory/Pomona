@@ -14,6 +14,8 @@ import AddRecipeManual from './pages/AddRecipeManual';
 import AddByPhoto from './pages/AddByPhoto';
 import MeasurementConverter from './pages/MeasurementConverter';
 import Profile from './pages/Profile';
+import Favorites from './pages/Favorites';
+import Settings from './pages/Settings';
 import EmptyState from './pages/EmptyState';
 
 function App() {
@@ -97,6 +99,10 @@ function App() {
         return <MeasurementConverter onNavigate={navigate} />;
       case 'profile':
         return <Profile onNavigate={navigate} onLogout={handleLogout} />;
+      case 'favorites':
+        return <Favorites onNavigate={navigate} />;
+      case 'settings':
+        return <Settings onNavigate={navigate} />;
       case 'emptyState':
         return <EmptyState onNavigate={navigate} />;
       default:
