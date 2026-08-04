@@ -154,26 +154,29 @@
   }
 }
 
-.result-label {
+.converter-result-label {
   font-size: 14px;
   font-weight: 500;
+  color: white;
   opacity: 0.9;
   margin-bottom: 8px;
   text-transform: uppercase;
   letter-spacing: 0.5px;
 }
 
-.result-value {
-  font-size: 20px;
+.converter-result-value {
+  font-size: 18px;
   font-weight: 600;
+  color: white;
   line-height: 1.4;
 }
 
-.result-value strong {
+.converter-result-value strong {
   font-size: 28px;
   display: block;
   margin-top: 8px;
   font-weight: 700;
+  color: white;
 }
 
 /* Botões de Ação */
@@ -237,7 +240,7 @@
     font-size: 14px;
   }
 
-  .result-value strong {
+  .converter-result-value strong {
     font-size: 24px;
   }
 }

@@ -1,20 +1,22 @@
 import { useState } from 'react';
-import { ArrowRight } from 'lucide-react';
 import BottomNav from '../components/BottomNav';
 import '../styles/Calculator.css';
 
+// Cada ingrediente tem uma unidade-base (gramas para sólidos, ml para
+// líquidos) e fatores de conversão das medidas caseiras para essa base.
+// Líquidos também ganham "litro" como unidade extra (1 litro = 1000 ml).
 const INGREDIENTS = [
-  { id: 'farinha', name: 'Farinha de trigo', conversions: { 'xícara': 120, 'colher de sopa': 7.5, 'colher de chá': 2.5 } },
-  { id: 'açúcar', name: 'Açúcar', conversions: { 'xícara': 180, 'colher de sopa': 12, 'colher de chá': 4 } },
-  { id: 'manteiga', name: 'Manteiga', conversions: { 'xícara': 200, 'colher de sopa': 15, 'colher de chá': 5 } },
-  { id: 'leite', name: 'Leite', conversions: { 'xícara': 240, 'colher de sopa': 15, 'colher de chá': 5 } },
-  { id: 'óleo', name: 'Óleo', conversions: { 'xícara': 240, 'colher de sopa': 15, 'colher de chá': 5 } },
-  { id: 'água', name: 'Água', conversions: { 'xícara': 240, 'colher de sopa': 15, 'colher de chá': 5 } },
-  { id: 'mel', name: 'Mel', conversions: { 'xícara': 300, 'colher de sopa': 20, 'colher de chá': 7 } },
-  { id: 'arroz', name: 'Arroz', conversions: { 'xícara': 200, 'colher de sopa': 12 } },
-  { id: 'aveia', name: 'Aveia', conversions: { 'xícara': 80, 'colher de sopa': 5 } },
-  { id: 'cacau', name: 'Cacau em pó', conversions: { 'xícara': 90, 'colher de sopa': 6 } },
-  { id: 'amido', name: 'Amido de milho', conversions: { 'xícara': 150, 'colher de sopa': 9 } },
+  { id: 'farinha', name: 'Farinha de trigo', baseUnit: 'gramas', factors: { 'xícara': 120, 'colher de sopa': 7.5, 'colher de chá': 2.5 } },
+  { id: 'açúcar', name: 'Açúcar', baseUnit: 'gramas', factors: { 'xícara': 180, 'colher de sopa': 12, 'colher de chá': 4 } },
+  { id: 'manteiga', name: 'Manteiga', baseUnit: 'gramas', factors: { 'xícara': 200, 'colher de sopa': 15, 'colher de chá': 5 } },
+  { id: 'leite', name: 'Leite', baseUnit: 'ml', factors: { 'xícara': 240, 'colher de sopa': 15, 'colher de chá': 5, 'litro': 1000 } },
+  { id: 'óleo', name: 'Óleo', baseUnit: 'ml', factors: { 'xícara': 240, 'colher de sopa': 15, 'colher de chá': 5, 'litro': 1000 } },
+  { id: 'água', name: 'Água', baseUnit: 'ml', factors: { 'xícara': 240, 'colher de sopa': 15, 'colher de chá': 5, 'litro': 1000 } },
+  { id: 'mel', name: 'Mel', baseUnit: 'gramas', factors: { 'xícara': 300, 'colher de sopa': 20, 'colher de chá': 7 } },
+  { id: 'arroz', name: 'Arroz', baseUnit: 'gramas', factors: { 'xícara': 200, 'colher de sopa': 12 } },
+  { id: 'aveia', name: 'Aveia', baseUnit: 'gramas', factors: { 'xícara': 80, 'colher de sopa': 5 } },
+  { id: 'cacau', name: 'Cacau em pó', baseUnit: 'gramas', factors: { 'xícara': 90, 'colher de sopa': 6 } },
+  { id: 'amido', name: 'Amido de milho', baseUnit: 'gramas', factors: { 'xícara': 150, 'colher de sopa': 9 } },
 ];
 
 function Calculator({ onNavigate }) {
@@ -23,6 +25,16 @@ function Calculator({ onNavigate }) {
   const [fromUnit, setFromUnit] = useState('');
   const [toUnit, setToUnit] = useState('');
   const [result, setResult] = useState(null);
+
+  const ingredient = INGREDIENTS.find((i) => i.id === selectedIngredient);
+
+  // Fator de conversão de uma unidade para a unidade-base do ingrediente
+  // (1 para a própria unidade-base, ou o valor de "factors" para as demais).
+  const factorFor = (ing, unit) => (unit === ing.baseUnit ? 1 : ing.factors[unit]);
+
+  const availableUnits = ingredient
+    ? [ingredient.baseUnit, ...Object.keys(ingredient.factors)]
+    : [];
 
   const handleClear = () => {
     setAmount('');
@@ -33,59 +45,22 @@ function Calculator({ onNavigate }) {
   };
 
   const handleConvert = () => {
-    if (!amount || !selectedIngredient || !fromUnit || !toUnit) {
-      return;
-    }
+    if (!amount || !ingredient || !fromUnit || !toUnit) return;
 
     const value = parseFloat(amount);
-    const ingredient = INGREDIENTS.find(i => i.id === selectedIngredient);
+    const fromFactor = factorFor(ingredient, fromUnit);
+    const toFactor = factorFor(ingredient, toUnit);
 
-    if (!ingredient) return;
+    if (!fromFactor || !toFactor) return;
 
-    const isLiquid = ['leite', 'óleo', 'água'].includes(ingredient.id);
-    const targetUnitType = isLiquid ? 'ml' : 'g';
+    const inBase = value * fromFactor;
+    const resultValue = inBase / toFactor;
 
-    let resultValue;
-    let resultUnit;
-
-    // De medida caseira para gramas/ml
-    if (fromUnit !== 'gramas' && toUnit === 'gramas') {
-      const gramsPerUnit = ingredient.conversions[fromUnit];
-      if (gramsPerUnit) {
-        resultValue = value * gramsPerUnit;
-        resultUnit = targetUnitType;
-      }
-    }
-    // De gramas/ml para medida caseira
-    else if (fromUnit === 'gramas' && toUnit !== 'gramas') {
-      const gramsPerUnit = ingredient.conversions[toUnit];
-      if (gramsPerUnit) {
-        resultValue = value / gramsPerUnit;
-        resultUnit = toUnit;
-      }
-    }
-    // Entre medidas caseiras
-    else if (fromUnit !== 'gramas' && toUnit !== 'gramas') {
-      const gramsPerFromUnit = ingredient.conversions[fromUnit];
-      const gramsPerToUnit = ingredient.conversions[toUnit];
-      if (gramsPerFromUnit && gramsPerToUnit) {
-        const inGrams = value * gramsPerFromUnit;
-        resultValue = inGrams / gramsPerToUnit;
-        resultUnit = toUnit;
-      }
-    }
-
-    if (resultValue !== undefined) {
-      setResult({
-        value: resultValue.toFixed(2).replace('.', ','),
-        unit: resultUnit
-      });
-    }
+    setResult({
+      value: resultValue.toFixed(2).replace('.', ','),
+      unit: toUnit,
+    });
   };
-
-  const availableUnits = selectedIngredient
-    ? ['gramas', ...Object.keys(INGREDIENTS.find(i => i.id === selectedIngredient)?.conversions || {})]
-    : [];
 
   return (
     <div className="calculator-screen">
@@ -181,8 +156,8 @@ function Calculator({ onNavigate }) {
         {/* Resultado */}
         {result && (
           <div className="converter-result">
-            <div className="result-label">Resultado</div>
-            <div className="result-value">
+            <div className="converter-result-label">Resultado</div>
+            <div className="converter-result-value">
               {amount.replace('.', ',')} {fromUnit} = <strong>{result.value} {result.unit}</strong>
             </div>
           </div>

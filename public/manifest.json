@@ -4,7 +4,7 @@
   "description": "Suas receitas favoritas, sempre à mão",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#FFFFFF",
+  "background_color": "#C4573B",
   "theme_color": "#C4573B",
   "orientation": "portrait",
   "icons": [

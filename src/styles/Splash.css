@@ -1,0 +1,25 @@
+.splash-screen {
+  height: 100%;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--pomona-terracota);
+}
+
+.splash-symbol {
+  width: 120px;
+  height: auto;
+  animation: splashFadeIn 0.4s ease;
+}
+
+@keyframes splashFadeIn {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}

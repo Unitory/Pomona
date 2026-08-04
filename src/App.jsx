@@ -14,6 +14,7 @@ import AddRecipeManual from './pages/AddRecipeManual';
 import AddByPhoto from './pages/AddByPhoto';
 import MeasurementConverter from './pages/MeasurementConverter';
 import Calculator from './pages/Calculator';
+import Splash from './components/Splash';
 import Profile from './pages/Profile';
 import Favorites from './pages/Favorites';
 import Settings from './pages/Settings';
@@ -38,9 +39,9 @@ function App() {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((_event, session) => {
       setSession(session);
-      if (!session) {
+      if (!session && currentScreen !== 'signUp' && currentScreen !== 'verifyEmail') {
         setCurrentScreen('login');
-      } else if (currentScreen === 'login') {
+      } else if (session && (currentScreen === 'login' || currentScreen === 'signUp' || currentScreen === 'verifyEmail')) {
         setCurrentScreen('dashboard');
       }
     });
@@ -49,6 +50,7 @@ function App() {
   }, [currentScreen]);
 
   const navigate = (screen, data = null) => {
+    console.log('Navigate chamado:', screen, data);
     setCurrentScreen(screen);
     if (screen === 'recipeDetail' || screen === 'cookingMode' || screen === 'editRecipe') {
       setSelectedRecipe(data);
@@ -66,14 +68,17 @@ function App() {
   };
 
   const renderScreen = () => {
+    console.log('RenderScreen - currentScreen:', currentScreen, 'session:', !!session);
     // Telas de autenticação (sem sessão)
     if (!session) {
       switch (currentScreen) {
         case 'signUp':
+          console.log('Renderizando SignUp');
           return <SignUp onNavigate={navigate} />;
         case 'verifyEmail':
           return <VerifyEmail email={verifyEmailData?.email} onNavigate={navigate} />;
         default:
+          console.log('Renderizando Login (default)');
           return <Login onNavigate={navigate} />;
       }
     }
@@ -120,9 +125,7 @@ function App() {
     return (
       <div className="app-container">
         <div className="phone-frame">
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100%' }}>
-            <p>Carregando...</p>
-          </div>
+          <Splash />
         </div>
       </div>
     );

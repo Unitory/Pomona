@@ -46,7 +46,7 @@ function Profile({ onNavigate, onLogout }) {
 
   const menuItems = [
     { label: 'Minhas Receitas Favoritas', action: () => onNavigate('favorites') },
-    { label: 'Conversor de Medidas', action: () => onNavigate('converter') },
+    { label: 'Conversor de Medidas', action: () => onNavigate('calculator') },
     { label: 'Ajuda', action: () => onNavigate('help') },
     { label: 'Configurações', action: () => onNavigate('settings') },
   ];

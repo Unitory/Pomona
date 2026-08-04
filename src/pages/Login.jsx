@@ -5,6 +5,8 @@ import logoPomona from '../assets/logo-pomona-cropped.png';
 import '../styles/Login.css';
 
 function Login({ onNavigate }) {
+  console.log('Login component mounted, onNavigate:', typeof onNavigate);
+
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
@@ -108,6 +110,18 @@ function Login({ onNavigate }) {
               'Entrar'
             )}
           </button>
+
+          <button
+            type="button"
+            className="login-button-secondary"
+            onClick={() => {
+              console.log('Botão Criar conta clicado');
+              onNavigate('signUp');
+            }}
+            disabled={loading}
+          >
+            Criar conta
+          </button>
         </form>
 
         <div className="login-footer">
@@ -118,15 +132,6 @@ function Login({ onNavigate }) {
             disabled={loading}
           >
             Esqueci minha senha
-          </button>
-          <span className="login-separator">•</span>
-          <button
-            type="button"
-            onClick={() => onNavigate('signUp')}
-            className="login-link"
-            disabled={loading}
-          >
-            Criar conta
           </button>
         </div>
       </div>
