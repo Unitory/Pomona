@@ -43,9 +43,15 @@ function AddByPhoto({ onNavigate }) {
   const [error, setError] = useState('');
   const [showImagePicker, setShowImagePicker] = useState(false);
 
+  // Fotos usadas só como material de leitura pra IA transcrever a receita —
+  // não viram a foto de capa da receita (isso é escolhido à parte, abaixo).
   const [photoFiles, setPhotoFiles] = useState([]);
   const [photoPreviews, setPhotoPreviews] = useState([]);
-  const [selectedPhotoForRecipe, setSelectedPhotoForRecipe] = useState(0); // Índice da foto principal
+
+  // Foto de capa da receita: igual ao fluxo manual, escolhida depois da
+  // transcrição — por upload ou pelo banco de imagens.
+  const [coverPhotoFile, setCoverPhotoFile] = useState(null);
+  const [coverPhotoPreview, setCoverPhotoPreview] = useState('');
 
   const [formData, setFormData] = useState(EMPTY_FORM);
   const [ingredientes, setIngredientes] = useState([
@@ -57,6 +63,8 @@ function AddByPhoto({ onNavigate }) {
     setFormData(EMPTY_FORM);
     setIngredientes([{ quantidade: '', unidade: 'unidade', nome: '' }]);
     setPassos([{ texto: '', tempo_minutos: '' }]);
+    setCoverPhotoFile(null);
+    setCoverPhotoPreview('');
   };
 
   const handleFileSelected = async (e) => {
@@ -179,22 +187,22 @@ function AddByPhoto({ onNavigate }) {
     setPassos(updated);
   };
 
-  const handleImageSelect = (imageUrl) => {
-    // Adicionar URL selecionada como foto principal
-    setPhotoPreviews([imageUrl]);
-    setPhotoFiles([]);
-    setSelectedPhotoForRecipe(0);
-    setFormData({ ...formData, foto_url: imageUrl });
+  const handleCoverPhotoChange = (e) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      setCoverPhotoFile(file);
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setCoverPhotoPreview(reader.result);
+      };
+      reader.readAsDataURL(file);
+    }
   };
 
-  const removePhoto = (index) => {
-    setPhotoFiles(photoFiles.filter((_, i) => i !== index));
-    setPhotoPreviews(photoPreviews.filter((_, i) => i !== index));
-    if (selectedPhotoForRecipe === index) {
-      setSelectedPhotoForRecipe(0);
-    } else if (selectedPhotoForRecipe > index) {
-      setSelectedPhotoForRecipe(selectedPhotoForRecipe - 1);
-    }
+  const handleImageSelect = (imageUrl) => {
+    setCoverPhotoPreview(imageUrl);
+    setCoverPhotoFile(null); // Limpar arquivo local se uma URL foi selecionada
+    setFormData({ ...formData, foto_url: imageUrl });
   };
 
   const handleSave = async () => {
@@ -209,9 +217,10 @@ function AddByPhoto({ onNavigate }) {
     try {
       let foto_url = formData.foto_url || null;
 
-      // Upload da foto principal selecionada
-      if (photoFiles.length > 0 && photoFiles[selectedPhotoForRecipe]) {
-        foto_url = await uploadRecipePhoto(photoFiles[selectedPhotoForRecipe]);
+      // Upload da foto de capa escolhida manualmente (as fotos usadas pra
+      // transcrever a receita não entram aqui — foram só material de leitura).
+      if (coverPhotoFile) {
+        foto_url = await uploadRecipePhoto(coverPhotoFile);
       }
 
       const recipeData = {
@@ -274,88 +283,36 @@ function AddByPhoto({ onNavigate }) {
             )}
 
             <div className="form-section">
-              {photoPreviews.length > 0 && (
-                <div style={{ marginBottom: '16px' }}>
-                  <label className="form-label">Fotos da Receita ({photoPreviews.length}/5)</label>
-                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(150px, 1fr))', gap: '12px', marginBottom: '12px' }}>
-                    {photoPreviews.map((preview, index) => (
-                      <div
-                        key={index}
-                        style={{
-                          position: 'relative',
-                          aspectRatio: '1',
-                          borderRadius: '12px',
-                          overflow: 'hidden',
-                          border: selectedPhotoForRecipe === index ? '3px solid var(--pomona-terracota)' : '2px solid #e5e7eb',
-                          cursor: 'pointer'
-                        }}
-                        onClick={() => setSelectedPhotoForRecipe(index)}
-                      >
-                        <img
-                          src={preview}
-                          alt={`Foto ${index + 1}`}
-                          style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-                        />
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            removePhoto(index);
-                          }}
-                          style={{
-                            position: 'absolute',
-                            top: '4px',
-                            right: '4px',
-                            background: 'rgba(0,0,0,0.6)',
-                            color: 'white',
-                            border: 'none',
-                            borderRadius: '50%',
-                            width: '24px',
-                            height: '24px',
-                            cursor: 'pointer',
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            padding: 0
-                          }}
-                        >
-                          <X size={16} />
-                        </button>
-                        {selectedPhotoForRecipe === index && (
-                          <div
-                            style={{
-                              position: 'absolute',
-                              bottom: 0,
-                              left: 0,
-                              right: 0,
-                              background: 'var(--pomona-terracota)',
-                              color: 'white',
-                              padding: '4px 8px',
-                              fontSize: '11px',
-                              fontWeight: '600',
-                              textAlign: 'center'
-                            }}
-                          >
-                            Foto Principal
-                          </div>
-                        )}
-                      </div>
-                    ))}
-                  </div>
-                  <p style={{ fontSize: '13px', color: '#6b7280', margin: '0 0 12px 0' }}>
-                    Clique em uma foto para defini-la como principal
-                  </p>
-                </div>
-              )}
-              <button
-                type="button"
-                className="image-search-button"
-                onClick={() => setShowImagePicker(true)}
-                style={{ width: '100%', height: 'auto', padding: '12px' }}
-              >
-                <ImageIcon size={20} />
-                <span>Buscar Imagem do Banco</span>
-              </button>
+              <label className="form-label">Foto da receita</label>
+              <p style={{ fontSize: '13px', color: 'var(--pomona-texto-muted-light)', margin: '-4px 0 12px' }}>
+                As fotos usadas pra transcrever não viram a capa — escolha uma foto do prato pronto, por upload ou do banco de imagens.
+              </p>
+              <div className="photo-upload-container">
+                <label className="photo-upload">
+                  <input
+                    type="file"
+                    accept="image/*"
+                    onChange={handleCoverPhotoChange}
+                    style={{ display: 'none' }}
+                  />
+                  {coverPhotoPreview ? (
+                    <img src={coverPhotoPreview} alt="Preview" className="photo-preview" />
+                  ) : (
+                    <div className="photo-placeholder">
+                      <Upload size={32} />
+                      <span>Upload de Foto</span>
+                    </div>
+                  )}
+                </label>
+                <button
+                  type="button"
+                  className="image-search-button"
+                  onClick={() => setShowImagePicker(true)}
+                >
+                  <ImageIcon size={20} />
+                  <span>Buscar Imagem</span>
+                </button>
+              </div>
             </div>
 
             <div className="form-group">
@@ -552,6 +509,14 @@ function AddByPhoto({ onNavigate }) {
             </button>
           </div>
         </div>
+
+        {showImagePicker && (
+          <ImagePicker
+            onSelect={handleImageSelect}
+            currentImage={coverPhotoPreview}
+            onClose={() => setShowImagePicker(false)}
+          />
+        )}
       </div>
     );
   }
@@ -631,7 +596,7 @@ function AddByPhoto({ onNavigate }) {
       {showImagePicker && (
         <ImagePicker
           onSelect={handleImageSelect}
-          currentImage={photoPreviews[0] || ''}
+          currentImage={coverPhotoPreview}
           onClose={() => setShowImagePicker(false)}
         />
       )}
