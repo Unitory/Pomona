@@ -3,6 +3,9 @@ import { createRoot } from 'react-dom/client'
 import './index.css'
 import App from './App.jsx'
 
+// A splash será removida pelo próprio App quando terminar de carregar
+// Não removemos aqui para evitar flash branco durante o carregamento
+
 // Register Service Worker for PWA (produção apenas — em dev ele fica
 // fazendo cache de módulos e serve versões antigas do código depois de
 // qualquer soluço de rede, o que trava a UI numa versão desatualizada)

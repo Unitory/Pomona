@@ -1,7 +1,8 @@
 import { useState, useEffect } from 'react';
-import { ChevronLeft, Clock, Users, Heart, ChefHat, Edit2, Trash2, MoreVertical, ChevronDown, ChevronUp } from 'lucide-react';
+import { ChevronLeft, Clock, Users, Heart, ChefHat, Edit2, Trash2, MoreVertical, ChevronDown, ChevronUp, Share2, Check } from 'lucide-react';
 import { useRecipes } from '../hooks/useRecipes';
 import { convertIngredient } from '../utils/unitConverter';
+import { createShareLink } from '../hooks/useSharing';
 import '../styles/RecipeDetail.css';
 
 function RecipeDetail({ recipe, onNavigate }) {
@@ -13,6 +14,8 @@ function RecipeDetail({ recipe, onNavigate }) {
   const [showMenu, setShowMenu] = useState(false);
   const [showQuantityAccordion, setShowQuantityAccordion] = useState(false);
   const [showUnitAccordion, setShowUnitAccordion] = useState(false);
+  const [sharing, setSharing] = useState(false);
+  const [shareCopied, setShareCopied] = useState(false);
 
   useEffect(() => {
     if (recipe?.id) {
@@ -71,6 +74,34 @@ function RecipeDetail({ recipe, onNavigate }) {
     }
   };
 
+  const handleShare = async () => {
+    setSharing(true);
+    try {
+      const url = await createShareLink(recipe.id);
+
+      if (navigator.share) {
+        try {
+          await navigator.share({
+            title: recipe.titulo,
+            text: `Olha essa receita: ${recipe.titulo}`,
+            url,
+          });
+          return;
+        } catch {
+          // Usuário cancelou o share nativo — cai pro fallback de copiar.
+        }
+      }
+
+      await navigator.clipboard.writeText(url);
+      setShareCopied(true);
+      setTimeout(() => setShareCopied(false), 2000);
+    } catch (err) {
+      alert(`Erro ao gerar link de compartilhamento: ${err.message}`);
+    } finally {
+      setSharing(false);
+    }
+  };
+
   return (
     <div className="recipe-detail-screen">
       <div className="recipe-detail-header">
@@ -78,6 +109,9 @@ function RecipeDetail({ recipe, onNavigate }) {
           <ChevronLeft size={24} />
         </button>
         <div style={{ display: 'flex', gap: '8px' }}>
+          <button className="icon-button" onClick={handleShare} disabled={sharing} title="Compartilhar receita">
+            {shareCopied ? <Check size={22} color="#2E7D32" /> : <Share2 size={22} />}
+          </button>
           <button className="icon-button favorite-button" onClick={handleToggleFavorite}>
             <Heart
               size={24}

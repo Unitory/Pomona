@@ -22,9 +22,12 @@
 
 .add-by-photo-content {
   flex: 1;
+  min-height: 0;
   display: flex;
   align-items: center;
   justify-content: center;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
   padding: 40px 24px;
 }
 

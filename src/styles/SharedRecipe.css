@@ -1,0 +1,204 @@
+.shared-recipe-screen {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: var(--pomona-creme);
+}
+
+.shared-recipe-loading {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 40px;
+  text-align: center;
+  color: var(--pomona-texto-muted);
+}
+
+.shared-recipe-loading .spinner {
+  animation: sharedSpin 1s linear infinite;
+  color: var(--pomona-terracota);
+}
+
+@keyframes sharedSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.shared-recipe-banner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 14px;
+  background: var(--pomona-terracota);
+  color: white;
+  font-size: 13px;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+.shared-recipe-content {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.shared-recipe-image {
+  width: 100%;
+  height: 220px;
+  object-fit: cover;
+  display: block;
+}
+
+.shared-recipe-info {
+  padding: 24px;
+}
+
+.shared-recipe-title {
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--pomona-tinta);
+  margin-bottom: 12px;
+}
+
+.shared-recipe-meta {
+  display: flex;
+  gap: 20px;
+  margin-bottom: 24px;
+}
+
+.shared-recipe-meta-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  color: var(--pomona-texto-muted);
+}
+
+.shared-recipe-section-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--pomona-tinta);
+  margin: 24px 0 12px;
+}
+
+.shared-recipe-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.shared-recipe-list-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14.5px;
+  color: var(--pomona-tinta);
+}
+
+.shared-recipe-bullet {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--pomona-terracota);
+  flex-shrink: 0;
+}
+
+.shared-recipe-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.shared-recipe-step {
+  display: flex;
+  gap: 12px;
+}
+
+.shared-recipe-step-number {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--pomona-tint-terracota);
+  color: var(--pomona-terracota);
+  font-size: 13px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.shared-recipe-step p {
+  font-size: 14.5px;
+  line-height: 1.5;
+  color: var(--pomona-tinta);
+}
+
+.shared-recipe-notes {
+  margin-top: 24px;
+  padding: 16px;
+  background: var(--pomona-tint-mostarda);
+  border-radius: 12px;
+}
+
+.shared-recipe-notes .notes-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--pomona-tinta);
+  margin-bottom: 4px;
+}
+
+.shared-recipe-notes p:last-child {
+  font-size: 14px;
+  color: var(--pomona-tinta);
+}
+
+.shared-recipe-footer {
+  flex-shrink: 0;
+  padding: 16px 24px 28px;
+  background: white;
+  border-top: 1px solid var(--pomona-borda);
+}
+
+.shared-recipe-error {
+  font-size: 13px;
+  color: #DC2626;
+  text-align: center;
+  margin-bottom: 10px;
+}
+
+.shared-recipe-cta {
+  width: 100%;
+  padding: 16px;
+  border-radius: 16px;
+  border: none;
+  background: var(--pomona-terracota);
+  color: white;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: all 0.2s;
+  font-family: inherit;
+}
+
+.shared-recipe-cta:hover:not(:disabled) {
+  background: var(--pomona-bordo);
+}
+
+.shared-recipe-cta:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+.shared-recipe-cta .spinner {
+  animation: sharedSpin 1s linear infinite;
+}

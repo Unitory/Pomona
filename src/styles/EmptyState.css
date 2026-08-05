@@ -1,9 +1,11 @@
 .empty-state-screen {
-  height: 100%;
+  min-height: 100%;
   display: flex;
   align-items: center;
   justify-content: center;
   background: var(--pomona-creme);
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
   padding: 40px;
 }
 

@@ -40,22 +40,32 @@
 
 .cooking-mode-content {
   flex: 1;
+  min-height: 0;
   display: flex;
   flex-direction: column;
   justify-content: center;
-  padding: 40px 24px;
+  align-items: center;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 32px 24px;
+  gap: 32px;
 }
 
 .step-counter {
-  text-align: center;
-  font-size: 14px;
-  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 16px;
+  border-radius: 999px;
+  background: var(--pomona-tint-terracota);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
   color: var(--pomona-terracota);
-  margin-bottom: 24px;
 }
 
 .step-display {
-  margin-bottom: 40px;
+  width: 100%;
+  max-width: 420px;
 }
 
 .step-text-large {
@@ -63,57 +73,110 @@
   line-height: 1.5;
   color: var(--pomona-tinta);
   text-align: center;
-  font-weight: 500;
+  font-weight: 600;
 }
 
 .timer-section {
+  width: 100%;
+  max-width: 320px;
   background: white;
-  padding: 32px;
+  padding: 28px 24px;
   border-radius: 20px;
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
 }
 
 .timer-display {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 12px;
-  margin-bottom: 24px;
+  gap: 10px;
+  margin-bottom: 20px;
   color: var(--pomona-terracota);
 }
 
 .timer-time {
-  font-size: 48px;
-  font-weight: 600;
+  font-size: 44px;
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
+  color: var(--pomona-tinta);
 }
 
 .timer-controls {
   display: flex;
-  gap: 12px;
+  gap: 14px;
   justify-content: center;
 }
 
 .timer-button {
-  width: 56px;
-  height: 56px;
+  width: 52px;
+  height: 52px;
   border-radius: 50%;
-  border: none;
-  background: var(--pomona-terracota);
-  color: white;
+  border: 1.5px solid var(--pomona-borda);
+  background: white;
+  color: var(--pomona-tinta);
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: transform 0.2s;
+  transition: transform 0.15s, background 0.15s;
+}
+
+.timer-button.primary {
+  width: 64px;
+  height: 64px;
+  background: var(--pomona-terracota);
+  border-color: var(--pomona-terracota);
+  color: white;
 }
 
 .timer-button:hover {
   transform: scale(1.05);
 }
 
+.timer-button.primary:hover {
+  background: var(--pomona-bordo);
+}
+
 .timer-button:active {
   transform: scale(0.95);
+}
+
+.notify-toggle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 20px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--pomona-borda);
+  background: none;
+  color: var(--pomona-texto-muted);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.notify-toggle:hover {
+  background: var(--pomona-creme-2);
+  color: var(--pomona-tinta);
+}
+
+.notify-status {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 20px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--pomona-terracota);
+}
+
+.notify-status.muted {
+  color: var(--pomona-texto-muted-light);
 }
 
 .cooking-mode-navigation {
@@ -158,4 +221,75 @@
 .nav-button:disabled {
   opacity: 0.4;
   cursor: not-allowed;
+}
+
+/* Tela de conclusão */
+.cooking-mode-finished {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 40px 32px;
+  gap: 4px;
+  animation: finishedFadeIn 0.4s ease;
+}
+
+@keyframes finishedFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.finished-icon {
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  background: var(--pomona-tint-terracota);
+  color: var(--pomona-terracota);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 20px;
+}
+
+.finished-title {
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--pomona-tinta);
+  margin-bottom: 8px;
+}
+
+.finished-subtitle {
+  font-size: 15px;
+  color: var(--pomona-texto-muted);
+  margin-bottom: 32px;
+  max-width: 280px;
+}
+
+.finished-button {
+  width: 100%;
+  max-width: 280px;
+}
+
+/* Mobile adjustments */
+@media (max-width: 480px) {
+  .cooking-mode-content {
+    padding: 24px 20px;
+    gap: 24px;
+  }
+
+  .step-text-large {
+    font-size: 21px;
+  }
+
+  .timer-time {
+    font-size: 38px;
+  }
 }

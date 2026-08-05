@@ -15,11 +15,22 @@ import AddByPhoto from './pages/AddByPhoto';
 import MeasurementConverter from './pages/MeasurementConverter';
 import Calculator from './pages/Calculator';
 import Splash from './components/Splash';
+import SharedRecipe from './pages/SharedRecipe';
+import { fetchSharedRecipe, importSharedRecipe } from './hooks/useSharing';
 import Profile from './pages/Profile';
 import Favorites from './pages/Favorites';
 import Settings from './pages/Settings';
 import Help from './pages/Help';
 import EmptyState from './pages/EmptyState';
+
+const PENDING_IMPORT_KEY = 'pomona_pending_import';
+
+// Links de receita compartilhada têm o formato /r/<token> — detectamos
+// isso direto na URL, sem precisar de uma lib de rotas pra um caso só.
+function getSharedTokenFromUrl() {
+  const match = window.location.pathname.match(/^\/r\/([a-zA-Z0-9-]+)/);
+  return match ? match[1] : null;
+}
 
 function App() {
   const [session, setSession] = useState(null);
@@ -28,11 +39,22 @@ function App() {
   const [selectedRecipe, setSelectedRecipe] = useState(null);
   const [cookingStep, setCookingStep] = useState(0);
   const [verifyEmailData, setVerifyEmailData] = useState(null);
+  const [sharedToken, setSharedToken] = useState(getSharedTokenFromUrl);
+  const [importingShared, setImportingShared] = useState(false);
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data: { session } }) => {
       setSession(session);
       setLoading(false);
+
+      // Remove a splash inline do HTML quando o app estiver pronto
+      const splashLoader = document.getElementById('splash-loader');
+      if (splashLoader) {
+        setTimeout(() => {
+          splashLoader.classList.add('hidden');
+          setTimeout(() => splashLoader.remove(), 300);
+        }, 100);
+      }
     });
 
     const {
@@ -49,8 +71,35 @@ function App() {
     return () => subscription.unsubscribe();
   }, [currentScreen]);
 
+  // Se a pessoa veio de um link de receita compartilhada, clicou em
+  // "Salvar na minha conta" sem estar logada, e acabou de fazer
+  // login/cadastro, importamos a receita automaticamente agora que a
+  // sessão existe.
+  useEffect(() => {
+    const pendingToken = sessionStorage.getItem(PENDING_IMPORT_KEY);
+    if (!session || !pendingToken || importingShared) return;
+
+    setImportingShared(true);
+    fetchSharedRecipe(pendingToken)
+      .then((recipe) => importSharedRecipe(recipe))
+      .then((novaReceita) => {
+        sessionStorage.removeItem(PENDING_IMPORT_KEY);
+        navigate('recipeDetail', novaReceita);
+      })
+      .catch((err) => {
+        console.error('Erro ao importar receita compartilhada:', err);
+        sessionStorage.removeItem(PENDING_IMPORT_KEY);
+      })
+      .finally(() => setImportingShared(false));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [session]);
+
   const navigate = (screen, data = null) => {
     console.log('Navigate chamado:', screen, data);
+    if (sharedToken) {
+      setSharedToken(null);
+      window.history.replaceState({}, '', '/');
+    }
     setCurrentScreen(screen);
     if (screen === 'recipeDetail' || screen === 'cookingMode' || screen === 'editRecipe') {
       setSelectedRecipe(data);
@@ -121,11 +170,19 @@ function App() {
     }
   };
 
+  // Durante o loading inicial, mantém apenas a splash inline do HTML
+  // sem renderizar nada do React, para evitar dupla splash
   if (loading) {
+    return null;
+  }
+
+  // Link de receita compartilhada: mostra essa tela independente de
+  // sessão (funciona pra quem ainda não tem conta no Pomona).
+  if (sharedToken) {
     return (
       <div className="app-container">
         <div className="phone-frame">
-          <Splash />
+          <SharedRecipe token={sharedToken} onNavigate={navigate} />
         </div>
       </div>
     );

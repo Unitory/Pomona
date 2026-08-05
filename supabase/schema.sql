@@ -302,6 +302,84 @@ END;
 $$ LANGUAGE plpgsql SECURITY DEFINER;
 
 -- =============================================
+-- COMPARTILHAMENTO DE RECEITAS POR LINK
+-- =============================================
+-- Cada linha é um "link de compartilhamento" (token = id) apontando pra
+-- uma receita. Quem tem o link consegue ver a receita e importar uma
+-- cópia pra própria conta, sem precisar fazer parte de nenhum grupo.
+
+CREATE TABLE IF NOT EXISTS compartilhamentos (
+  id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+  receita_id UUID NOT NULL REFERENCES receitas(id) ON DELETE CASCADE,
+  criado_por UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
+  created_at TIMESTAMPTZ DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS idx_compartilhamentos_receita ON compartilhamentos(receita_id);
+
+ALTER TABLE compartilhamentos ENABLE ROW LEVEL SECURITY;
+
+-- Só o dono da receita pode criar, ver e revogar os próprios links.
+-- (O acesso de quem RECEBE o link não passa por aqui, e sim pela function
+-- abaixo, que roda com privilégios elevados e não expõe a tabela inteira.)
+DROP POLICY IF EXISTS "Usuários gerenciam compartilhamentos das próprias receitas" ON compartilhamentos;
+CREATE POLICY "Usuários gerenciam compartilhamentos das próprias receitas"
+  ON compartilhamentos FOR ALL
+  TO authenticated
+  USING (criado_por = auth.uid())
+  WITH CHECK (criado_por = auth.uid() AND EXISTS (
+    SELECT 1 FROM receitas WHERE receitas.id = compartilhamentos.receita_id AND receitas.user_id = auth.uid()
+  ));
+
+-- Function pública (SECURITY DEFINER) que resolve um token de compartilhamento
+-- em um JSON com a receita completa (ingredientes e passos inclusos).
+-- Não expõe a tabela compartilhamentos nem os dados de outros usuários —
+-- só retorna algo se o token exato existir.
+CREATE OR REPLACE FUNCTION get_receita_compartilhada(p_token UUID)
+RETURNS JSON
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+DECLARE
+  result JSON;
+BEGIN
+  SELECT json_build_object(
+    'id', r.id,
+    'titulo', r.titulo,
+    'tempo_minutos', r.tempo_minutos,
+    'rendimento_base', r.rendimento_base,
+    'rendimento_unidade', r.rendimento_unidade,
+    'foto_url', r.foto_url,
+    'observacoes', r.observacoes,
+    'categoria_id', r.categoria_id,
+    'ingredientes', (
+      SELECT COALESCE(json_agg(json_build_object(
+        'quantidade', i.quantidade,
+        'unidade', i.unidade,
+        'nome', i.nome
+      ) ORDER BY i.ordem), '[]'::json)
+      FROM ingredientes i WHERE i.receita_id = r.id
+    ),
+    'passos', (
+      SELECT COALESCE(json_agg(json_build_object(
+        'texto', p.texto,
+        'tempo_minutos', p.tempo_minutos
+      ) ORDER BY p.ordem), '[]'::json)
+      FROM passos p WHERE p.receita_id = r.id
+    )
+  ) INTO result
+  FROM compartilhamentos c
+  JOIN receitas r ON r.id = c.receita_id
+  WHERE c.id = p_token;
+
+  RETURN result;
+END;
+$$;
+
+GRANT EXECUTE ON FUNCTION get_receita_compartilhada(UUID) TO anon, authenticated;
+
+-- =============================================
 -- CATÁLOGO DE INGREDIENTES (autocomplete)
 -- =============================================
 
