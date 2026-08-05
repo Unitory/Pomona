@@ -35,6 +35,7 @@ html, body {
   height: 100%;
   overflow: hidden;
   position: fixed;
+  /* Permite scroll suave no iOS */
   -webkit-overflow-scrolling: touch;
 }
 

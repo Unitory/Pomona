@@ -22,6 +22,7 @@ function Dashboard({ onNavigate }) {
   const [userName, setUserName] = useState('');
   const [avatarUrl, setAvatarUrl] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('Todas');
+  const [touchStartY, setTouchStartY] = useState(null);
 
   useEffect(() => {
     const getUser = async () => {
@@ -69,12 +70,23 @@ function Dashboard({ onNavigate }) {
 
   const handleCarouselTouchStart = (e) => {
     setTouchStartX(e.touches[0].clientX);
+    setTouchStartY(e.touches[0].clientY);
     setTouchDeltaX(0);
   };
 
   const handleCarouselTouchMove = (e) => {
-    if (touchStartX === null) return;
-    setTouchDeltaX(e.touches[0].clientX - touchStartX);
+    if (touchStartX === null || touchStartY === null) return;
+
+    const deltaX = e.touches[0].clientX - touchStartX;
+    const deltaY = e.touches[0].clientY - touchStartY;
+
+    // Se o movimento for mais horizontal que vertical, trata como swipe do carousel
+    // Caso contrário, deixa o scroll vertical funcionar naturalmente
+    if (Math.abs(deltaX) > Math.abs(deltaY)) {
+      // Movimento horizontal predominante - previne scroll para processar swipe
+      e.preventDefault();
+      setTouchDeltaX(deltaX);
+    }
   };
 
   const handleCarouselTouchEnd = () => {
@@ -85,6 +97,7 @@ function Dashboard({ onNavigate }) {
       setCurrentSlide((s) => s - 1);
     }
     setTouchStartX(null);
+    setTouchStartY(null);
     setTouchDeltaX(0);
   };
 

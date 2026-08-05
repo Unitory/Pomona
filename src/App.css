@@ -24,13 +24,15 @@
   .app-container {
     padding: 0;
     background: #FAFAF8;
+    min-height: 100vh;
+    min-height: 100dvh;
   }
 
   .phone-frame {
     width: 100%;
-    height: 100%;
+    height: 100vh;
+    height: 100dvh;
     max-width: 100vw;
-    max-height: 100dvh;
     border-radius: 0;
     box-shadow: none;
   }
