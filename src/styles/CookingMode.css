@@ -11,14 +11,39 @@
   border-bottom: 1px solid var(--pomona-borda);
 }
 
+.cooking-mode-header-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
 .close-button {
   background: none;
   border: none;
   color: var(--pomona-tinta);
   cursor: pointer;
   padding: 0;
-  margin-bottom: 16px;
   display: flex;
+}
+
+.ingredients-toggle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--pomona-borda);
+  background: white;
+  color: var(--pomona-tinta);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.ingredients-toggle:hover {
+  background: var(--pomona-creme-2);
 }
 
 .cooking-mode-title {
@@ -276,6 +301,90 @@
 .finished-button {
   width: 100%;
   max-width: 280px;
+}
+
+/* Painel de ingredientes (bottom sheet) */
+.ingredients-sheet-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: flex-end;
+  z-index: 1000;
+  animation: sheetFadeIn 0.2s ease;
+}
+
+@keyframes sheetFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.ingredients-sheet {
+  width: 100%;
+  max-height: 70vh;
+  background: white;
+  border-radius: 24px 24px 0 0;
+  display: flex;
+  flex-direction: column;
+  animation: sheetSlideUp 0.25s ease;
+}
+
+@keyframes sheetSlideUp {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+
+.ingredients-sheet-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 24px 12px;
+  border-bottom: 1px solid var(--pomona-borda);
+  flex-shrink: 0;
+}
+
+.ingredients-sheet-header h3 {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--pomona-tinta);
+}
+
+.ingredients-sheet-list {
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 16px 24px 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.ingredients-sheet-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 15px;
+  color: var(--pomona-tinta);
+}
+
+.ingredients-sheet-bullet {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--pomona-terracota);
+  flex-shrink: 0;
+}
+
+.ingredients-sheet-qty {
+  font-weight: 700;
+  color: var(--pomona-terracota);
+  white-space: nowrap;
+}
+
+.ingredients-sheet-name {
+  color: var(--pomona-tinta);
 }
 
 /* Mobile adjustments */

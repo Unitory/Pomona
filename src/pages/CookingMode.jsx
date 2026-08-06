@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { X, ChevronLeft, ChevronRight, Clock, Pause, Play, RotateCcw, Bell, BellOff, Check, PartyPopper } from 'lucide-react';
+import { X, ChevronLeft, ChevronRight, Clock, Pause, Play, RotateCcw, Bell, BellOff, Check, PartyPopper, ListChecks } from 'lucide-react';
 import '../styles/CookingMode.css';
 
 // Toca um bipe curto sem depender de nenhum arquivo de áudio externo.
@@ -67,6 +67,7 @@ function CookingMode({ recipe, step, onStepChange, onNavigate }) {
     typeof Notification !== 'undefined' ? Notification.permission : 'unsupported'
   );
   const [isFinished, setIsFinished] = useState(false);
+  const [showIngredients, setShowIngredients] = useState(false);
 
   const currentStep = recipe.passos?.[step];
   const hasTimer = currentStep?.tempo_minutos;
@@ -172,9 +173,15 @@ function CookingMode({ recipe, step, onStepChange, onNavigate }) {
   return (
     <div className="cooking-mode-screen">
       <div className="cooking-mode-header">
-        <button className="close-button" onClick={() => onNavigate('recipeDetail', recipe)}>
-          <X size={24} />
-        </button>
+        <div className="cooking-mode-header-top">
+          <button className="close-button" onClick={() => onNavigate('recipeDetail', recipe)}>
+            <X size={24} />
+          </button>
+          <button className="ingredients-toggle" onClick={() => setShowIngredients(true)}>
+            <ListChecks size={18} />
+            Ingredientes
+          </button>
+        </div>
         <h2 className="cooking-mode-title">{recipe.titulo}</h2>
       </div>
 
@@ -245,6 +252,28 @@ function CookingMode({ recipe, step, onStepChange, onNavigate }) {
           {isLastStep ? <Check size={24} /> : <ChevronRight size={24} />}
         </button>
       </div>
+
+      {showIngredients && (
+        <div className="ingredients-sheet-overlay" onClick={() => setShowIngredients(false)}>
+          <div className="ingredients-sheet" onClick={(e) => e.stopPropagation()}>
+            <div className="ingredients-sheet-header">
+              <h3>Ingredientes</h3>
+              <button className="close-button" onClick={() => setShowIngredients(false)}>
+                <X size={22} />
+              </button>
+            </div>
+            <div className="ingredients-sheet-list">
+              {recipe.ingredientes?.map((ing, i) => (
+                <div key={i} className="ingredients-sheet-item">
+                  <div className="ingredients-sheet-bullet" />
+                  <span className="ingredients-sheet-qty">{ing.quantidade} {ing.unidade}</span>
+                  <span className="ingredients-sheet-name">{ing.nome}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
