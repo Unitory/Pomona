@@ -18,7 +18,7 @@ const corsHeaders = {
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 };
 
-const GEMINI_MODEL = 'gemini-2.5-flash';
+const GEMINI_MODEL = 'gemini-3.5-flash';
 
 const SYSTEM_PROMPT = `Você é um assistente que lê fotos de receitas culinárias (impressas, escritas à mão ou de livros) e as transcreve em um JSON estruturado.
 
