@@ -1,6 +1,8 @@
-import { useState } from 'react';
-import { ChevronLeft, Key, LogOut, User, Mail, Trash2 } from 'lucide-react';
+import { useState, useEffect } from 'react';
+import { ChevronLeft, Key, LogOut, User, Mail, Trash2, Fingerprint, Shield } from 'lucide-react';
 import { supabase } from '../lib/supabase';
+import { useBiometricAuth } from '../hooks/useBiometricAuth';
+import BiometricSetup from '../components/BiometricSetup';
 import '../styles/Settings.css';
 
 function Settings({ onNavigate }) {
@@ -10,6 +12,27 @@ function Settings({ onNavigate }) {
   const [confirmPassword, setConfirmPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState({ type: '', text: '' });
+  const [showBiometricSetup, setShowBiometricSetup] = useState(false);
+  const [userEmail, setUserEmail] = useState('');
+
+  const {
+    isAvailable: biometricAvailable,
+    isRegistered: biometricRegistered,
+    checkAvailability,
+    removeBiometric,
+  } = useBiometricAuth();
+
+  useEffect(() => {
+    checkAvailability();
+    loadUserEmail();
+  }, [checkAvailability]);
+
+  const loadUserEmail = async () => {
+    const { data: { user } } = await supabase.auth.getUser();
+    if (user) {
+      setUserEmail(user.email);
+    }
+  };
 
   const handleChangePassword = async (e) => {
     e.preventDefault();
@@ -65,6 +88,25 @@ function Settings({ onNavigate }) {
         alert('Funcionalidade de exclusão de conta será implementada em breve.');
       }
     }
+  };
+
+  const handleToggleBiometric = () => {
+    if (biometricRegistered) {
+      if (window.confirm('Deseja desativar o login por biometria?')) {
+        removeBiometric();
+        setMessage({ type: 'success', text: 'Biometria desativada com sucesso!' });
+        setTimeout(() => setMessage({ type: '', text: '' }), 3000);
+      }
+    } else {
+      setShowBiometricSetup(true);
+    }
+  };
+
+  const handleBiometricSetupSuccess = () => {
+    setShowBiometricSetup(false);
+    setMessage({ type: 'success', text: 'Biometria ativada com sucesso!' });
+    setTimeout(() => setMessage({ type: '', text: '' }), 3000);
+    checkAvailability();
   };
 
   return (
@@ -140,6 +182,47 @@ function Settings({ onNavigate }) {
           )}
         </div>
 
+        {/* Seção: Segurança */}
+        <div className="settings-section">
+          <h2 className="settings-section-title">Segurança</h2>
+
+          {biometricAvailable ? (
+            <button
+              className="settings-item"
+              onClick={handleToggleBiometric}
+            >
+              <div className="settings-item-icon">
+                <Fingerprint size={20} />
+              </div>
+              <div className="settings-item-content">
+                <span className="settings-item-title">
+                  Login por Biometria
+                </span>
+                <span className="settings-item-subtitle">
+                  {biometricRegistered
+                    ? 'Ativado - Toque para desativar'
+                    : 'Use Face ID, Touch ID ou impressão digital'}
+                </span>
+              </div>
+              <div className={`settings-toggle ${biometricRegistered ? 'active' : ''}`}>
+                <div className="settings-toggle-thumb" />
+              </div>
+            </button>
+          ) : (
+            <div className="settings-item disabled">
+              <div className="settings-item-icon">
+                <Fingerprint size={20} />
+              </div>
+              <div className="settings-item-content">
+                <span className="settings-item-title">Login por Biometria</span>
+                <span className="settings-item-subtitle">
+                  Não disponível neste dispositivo
+                </span>
+              </div>
+            </div>
+          )}
+        </div>
+
         {/* Seção: Sobre */}
         <div className="settings-section">
           <h2 className="settings-section-title">Sobre</h2>
@@ -184,6 +267,13 @@ function Settings({ onNavigate }) {
           </button>
         </div>
       </div>
+
+      <BiometricSetup
+        isOpen={showBiometricSetup}
+        onClose={() => setShowBiometricSetup(false)}
+        userEmail={userEmail}
+        onSuccess={handleBiometricSetupSuccess}
+      />
     </div>
   );
 }

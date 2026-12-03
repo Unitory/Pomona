@@ -1,6 +1,8 @@
-import { useState } from 'react';
-import { Loader2 } from 'lucide-react';
+import { useState, useEffect } from 'react';
+import { Loader2, Fingerprint } from 'lucide-react';
 import { supabase } from '../lib/supabase';
+import { useBiometricAuth } from '../hooks/useBiometricAuth';
+import BiometricSetup from '../components/BiometricSetup';
 import logoPomona from '../assets/logo-pomona-cropped.png';
 import '../styles/Login.css';
 
@@ -11,6 +13,21 @@ function Login({ onNavigate }) {
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [showBiometricSetup, setShowBiometricSetup] = useState(false);
+  const [currentPassword, setCurrentPassword] = useState('');
+
+  const {
+    isAvailable: biometricAvailable,
+    isRegistered: biometricRegistered,
+    loading: biometricLoading,
+    checkAvailability,
+    authenticateWithBiometric,
+    storeBiometricPassword,
+  } = useBiometricAuth();
+
+  useEffect(() => {
+    checkAvailability();
+  }, [checkAvailability]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -33,9 +50,48 @@ function Login({ onNavigate }) {
         throw signInError;
       }
 
-      onNavigate('dashboard');
+      // Armazena a senha temporariamente para configuração de biometria
+      setCurrentPassword(password);
+      storeBiometricPassword(password);
+
+      // Verifica se deve mostrar o setup de biometria
+      const skippedSetup = localStorage.getItem('biometric_setup_skipped');
+      if (biometricAvailable && !biometricRegistered && !skippedSetup) {
+        setShowBiometricSetup(true);
+      } else {
+        onNavigate('dashboard');
+      }
     } catch (err) {
       setError(err.message || 'Ocorreu um erro. Tente novamente.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleBiometricSetupSuccess = () => {
+    setShowBiometricSetup(false);
+    onNavigate('dashboard');
+  };
+
+  const handleBiometricSetupClose = () => {
+    setShowBiometricSetup(false);
+    onNavigate('dashboard');
+  };
+
+  const handleBiometricLogin = async () => {
+    setError('');
+    setLoading(true);
+
+    try {
+      const result = await authenticateWithBiometric();
+
+      if (result.success) {
+        onNavigate('dashboard');
+      } else {
+        setError(result.error || 'Falha na autenticação biométrica');
+      }
+    } catch (err) {
+      setError(err.message || 'Erro ao autenticar com biometria');
     } finally {
       setLoading(false);
     }
@@ -66,13 +122,14 @@ function Login({ onNavigate }) {
   };
 
   return (
-    <div className="login-screen">
-      <div className="login-content">
-        <div className="login-logo">
-          <img src={logoPomona} alt="Pomona — Minhas receitas" />
-        </div>
+    <>
+      <div className="login-screen">
+        <div className="login-content">
+          <div className="login-logo">
+            <img src={logoPomona} alt="Pomona — Minhas receitas" />
+          </div>
 
-        <form className="login-form" onSubmit={handleSubmit}>
+          <form className="login-form" onSubmit={handleSubmit}>
           <input
             type="email"
             placeholder="E-mail"
@@ -102,7 +159,7 @@ function Login({ onNavigate }) {
           <button
             type="submit"
             className="login-button"
-            disabled={loading}
+            disabled={loading || biometricLoading}
           >
             {loading ? (
               <><Loader2 size={20} className="spinner" /> Entrando...</>
@@ -110,6 +167,21 @@ function Login({ onNavigate }) {
               'Entrar'
             )}
           </button>
+
+          {biometricAvailable && biometricRegistered && (
+            <button
+              type="button"
+              className="login-button biometric-button"
+              onClick={handleBiometricLogin}
+              disabled={loading || biometricLoading}
+            >
+              {biometricLoading ? (
+                <><Loader2 size={20} className="spinner" /> Autenticando...</>
+              ) : (
+                <><Fingerprint size={20} /> Entrar com Biometria</>
+              )}
+            </button>
+          )}
 
           <button
             type="button"
@@ -136,6 +208,14 @@ function Login({ onNavigate }) {
         </div>
       </div>
     </div>
+
+    <BiometricSetup
+      isOpen={showBiometricSetup}
+      onClose={handleBiometricSetupClose}
+      userEmail={email}
+      onSuccess={handleBiometricSetupSuccess}
+    />
+  </>
   );
 }
 

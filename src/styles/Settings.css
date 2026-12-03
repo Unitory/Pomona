@@ -237,3 +237,44 @@
 .back-button:active {
   transform: scale(0.95);
 }
+
+/* Biometric toggle */
+.settings-toggle {
+  position: relative;
+  width: 48px;
+  height: 28px;
+  background: #d1d5db;
+  border-radius: 14px;
+  transition: background 0.3s;
+  flex-shrink: 0;
+}
+
+.settings-toggle.active {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+
+.settings-toggle-thumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 24px;
+  height: 24px;
+  background: white;
+  border-radius: 50%;
+  transition: transform 0.3s;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+.settings-toggle.active .settings-toggle-thumb {
+  transform: translateX(20px);
+}
+
+.settings-item.disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.settings-item.disabled:hover {
+  background: white;
+  transform: none;
+}

@@ -1,0 +1,256 @@
+.biometric-setup-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.75);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+  padding: 20px;
+  animation: fadeIn 0.2s ease-out;
+}
+
+.biometric-setup-modal {
+  background: white;
+  border-radius: 24px;
+  padding: 40px 32px;
+  max-width: 440px;
+  width: 100%;
+  position: relative;
+  text-align: center;
+  animation: slideUp 0.3s ease-out;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+}
+
+.biometric-setup-close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  background: rgba(0, 0, 0, 0.05);
+  border: none;
+  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: #666;
+  transition: all 0.2s;
+}
+
+.biometric-setup-close:hover {
+  background: rgba(0, 0, 0, 0.1);
+  color: #333;
+}
+
+.biometric-setup-icon {
+  width: 96px;
+  height: 96px;
+  margin: 0 auto 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border-radius: 50%;
+  color: white;
+}
+
+.biometric-setup-icon.processing {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+
+.biometric-setup-icon.success {
+  background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+}
+
+.biometric-setup-icon.error {
+  background: linear-gradient(135deg, #eb3349 0%, #f45c43 100%);
+}
+
+.biometric-setup-title {
+  font-size: 24px;
+  font-weight: 700;
+  color: #1a1a1a;
+  margin: 0 0 12px 0;
+}
+
+.biometric-setup-description {
+  font-size: 16px;
+  color: #666;
+  line-height: 1.6;
+  margin: 0 0 24px 0;
+}
+
+.biometric-setup-benefits {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 32px 0;
+  text-align: left;
+}
+
+.biometric-setup-benefits li {
+  padding: 12px 16px;
+  background: #f8f9fa;
+  border-radius: 12px;
+  margin-bottom: 8px;
+  font-size: 15px;
+  color: #333;
+}
+
+.biometric-setup-warning {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px;
+  background: #fff3cd;
+  border: 1px solid #ffc107;
+  border-radius: 12px;
+  color: #856404;
+  font-size: 14px;
+  margin-bottom: 24px;
+  text-align: left;
+}
+
+.biometric-setup-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.biometric-setup-button {
+  padding: 16px 24px;
+  border-radius: 12px;
+  font-size: 16px;
+  font-weight: 600;
+  border: none;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.biometric-setup-button.primary {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+}
+
+.biometric-setup-button.primary:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+}
+
+.biometric-setup-button.primary:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.biometric-setup-button.secondary {
+  background: transparent;
+  color: #666;
+  border: 1px solid #ddd;
+}
+
+.biometric-setup-button.secondary:hover:not(:disabled) {
+  background: #f8f9fa;
+  border-color: #ccc;
+}
+
+.biometric-setup-button .spinner {
+  animation: spin 1s linear infinite;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes slideUp {
+  from {
+    transform: translateY(40px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Dark mode support */
+@media (prefers-color-scheme: dark) {
+  .biometric-setup-modal {
+    background: #1f1f1f;
+    color: #fff;
+  }
+
+  .biometric-setup-title {
+    color: #fff;
+  }
+
+  .biometric-setup-description {
+    color: #aaa;
+  }
+
+  .biometric-setup-benefits li {
+    background: #2a2a2a;
+    color: #fff;
+  }
+
+  .biometric-setup-close {
+    background: rgba(255, 255, 255, 0.1);
+    color: #aaa;
+  }
+
+  .biometric-setup-close:hover {
+    background: rgba(255, 255, 255, 0.2);
+    color: #fff;
+  }
+
+  .biometric-setup-button.secondary {
+    color: #aaa;
+    border-color: #444;
+  }
+
+  .biometric-setup-button.secondary:hover:not(:disabled) {
+    background: #2a2a2a;
+    border-color: #555;
+  }
+}
+
+/* Mobile adjustments */
+@media (max-width: 480px) {
+  .biometric-setup-modal {
+    padding: 32px 24px;
+  }
+
+  .biometric-setup-title {
+    font-size: 20px;
+  }
+
+  .biometric-setup-description {
+    font-size: 15px;
+  }
+
+  .biometric-setup-icon {
+    width: 80px;
+    height: 80px;
+  }
+}

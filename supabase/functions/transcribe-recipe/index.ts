@@ -18,12 +18,11 @@ const corsHeaders = {
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 };
 
-// A família Gemini 2.5 foi descontinuada para contas novas (e será desligada
-// por completo em out/2026). Usamos o alias "latest", que sempre aponta para
-// o Flash estável mais recente — evita quebrar de novo na próxima migração.
-// Se quiser travar numa versão específica, use um nome fixo como
-// 'gemini-3.1-flash-lite' (mais barato) ou 'gemini-3.5-flash' (mais preciso).
-const GEMINI_MODEL = 'gemini-flash-latest';
+// Usando Gemini 1.5 Flash, que é a versão estável atual com suporte a visão.
+// Esta versão tem um tier gratuito permanente e é otimizada para tarefas rápidas
+// como transcrição de imagens.
+// Alternativas: 'gemini-1.5-pro-latest' (mais preciso, mas menos requisições grátis)
+const GEMINI_MODEL = 'gemini-1.5-flash-latest';
 
 const SYSTEM_PROMPT = `Você é um assistente que lê fotos de receitas culinárias (impressas, escritas à mão ou de livros) e as transcreve em um JSON estruturado.
 
