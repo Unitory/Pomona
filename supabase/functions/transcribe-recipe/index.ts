@@ -18,11 +18,7 @@ const corsHeaders = {
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 };
 
-// Usando Gemini 1.5 Flash, que é a versão estável atual com suporte a visão.
-// Esta versão tem um tier gratuito permanente e é otimizada para tarefas rápidas
-// como transcrição de imagens.
-// Alternativas: 'gemini-1.5-pro-latest' (mais preciso, mas menos requisições grátis)
-const GEMINI_MODEL = 'gemini-1.5-flash-latest';
+const GEMINI_MODEL = 'gemini-2.5-flash';
 
 const SYSTEM_PROMPT = `Você é um assistente que lê fotos de receitas culinárias (impressas, escritas à mão ou de livros) e as transcreve em um JSON estruturado.
 
