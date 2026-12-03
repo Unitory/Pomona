@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { ChevronLeft, Clock, Users, Heart, ChefHat, Edit2, Trash2, MoreVertical, ChevronDown, ChevronUp, Share2, Check } from 'lucide-react';
 import { useRecipes } from '../hooks/useRecipes';
-import { convertIngredient } from '../utils/unitConverter';
+import { convertIngredient, formatQuantity } from '../utils/unitConverter';
 import { createShareLink } from '../hooks/useSharing';
 import '../styles/RecipeDetail.css';
 
@@ -50,10 +50,7 @@ function RecipeDetail({ recipe, onNavigate }) {
     // Depois aplica a conversão de unidades se necessário
     const converted = convertIngredient(adjustedIngredient, useGrams);
 
-    const qty = converted.quantidade;
-    const formattedQty = qty % 1 === 0 ? qty.toFixed(0) : qty.toFixed(1);
-
-    return `${formattedQty} ${converted.unidade}`;
+    return `${formatQuantity(converted.quantidade)} ${converted.unidade}`;
   };
 
   const handleToggleFavorite = async () => {

@@ -210,3 +210,27 @@ export function convertIngredient(ingrediente, useGrams) {
 
   return ingrediente;
 }
+
+const FRACTIONS = [
+  { decimal: 0.125, display: '⅛' },
+  { decimal: 0.25,  display: '¼' },
+  { decimal: 1/3,   display: '⅓' },
+  { decimal: 0.5,   display: '½' },
+  { decimal: 2/3,   display: '⅔' },
+  { decimal: 0.75,  display: '¾' },
+];
+
+export function formatQuantity(value) {
+  if (value == null || value === 0) return '';
+  const whole = Math.floor(value);
+  const frac = value - whole;
+
+  if (frac < 0.05) return whole.toString();
+
+  const match = FRACTIONS.find(f => Math.abs(frac - f.decimal) < 0.05);
+  if (match) {
+    return whole > 0 ? `${whole} ${match.display}` : match.display;
+  }
+
+  return value % 1 === 0 ? value.toFixed(0) : value.toFixed(1);
+}

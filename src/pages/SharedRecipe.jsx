@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { Clock, Users, Download, Loader2, ChefHat } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { fetchSharedRecipe, importSharedRecipe } from '../hooks/useSharing';
+import { formatQuantity } from '../utils/unitConverter';
 import '../styles/SharedRecipe.css';
 
 const PENDING_IMPORT_KEY = 'pomona_pending_import';
@@ -115,7 +116,7 @@ function SharedRecipe({ token, onNavigate }) {
               <div key={i} className="shared-recipe-list-item">
                 <div className="shared-recipe-bullet" />
                 <span>
-                  {ing.quantidade} {ing.unidade} de {ing.nome}
+                  {formatQuantity(ing.quantidade)} {ing.unidade} de {ing.nome}
                 </span>
               </div>
             ))}

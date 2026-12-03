@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { X, ChevronLeft, ChevronRight, Clock, Pause, Play, RotateCcw, Bell, BellOff, Check, PartyPopper, ListChecks } from 'lucide-react';
+import { formatQuantity } from '../utils/unitConverter';
 import '../styles/CookingMode.css';
 
 // Toca um bipe curto sem depender de nenhum arquivo de áudio externo.
@@ -266,7 +267,7 @@ function CookingMode({ recipe, step, onStepChange, onNavigate }) {
               {recipe.ingredientes?.map((ing, i) => (
                 <div key={i} className="ingredients-sheet-item">
                   <div className="ingredients-sheet-bullet" />
-                  <span className="ingredients-sheet-qty">{ing.quantidade} {ing.unidade}</span>
+                  <span className="ingredients-sheet-qty">{formatQuantity(ing.quantidade)} {ing.unidade}</span>
                   <span className="ingredients-sheet-name">{ing.nome}</span>
                 </div>
               ))}
